@@ -1,25 +1,33 @@
-/* One neutral theme. Logical properties throughout so Arabic (rtl) mirrors without extra rules. */
+/* "Soft" shape language (pills, large radii) in the Sunbird RC docs-site colours (VitePress theme,
+   light mode). Logical properties throughout so Arabic (rtl) mirrors without extra rules. */
 :root {
-  --bg: #f6f7f9;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --text: #1c2430;
-  --muted: #5b6574;
-  --border: #d5dae1;
-  /* Brand orange. #fb7a14 on white is only ~2.5:1, so it is used for fills and decoration with dark
-     text on top (~5.8:1); --accent is the darker shade for text, links and focus rings (~5:1). */
-  --brand: #fb7a14;
-  --brand-hover: #e96d0c;
-  --brand-soft: #fff1e6;
-  --brand-text: #1c2430;
-  --accent: #b8500a;
-  accent-color: var(--brand);
-  --ok: #17692f;
-  --ok-bg: #e6f4ea;
-  --fail: #a4262c;
-  --fail-bg: #fbe9ea;
-  --warn: #7a4b00;
-  --warn-bg: #fff4d6;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text: #3c3c43;
+  --muted: #67676c;
+  --border: #e2e2e3;
+  /* Form fields need a 3:1 edge against white; --border is decorative only. */
+  --field-border: #929295;
+  --card-main: #f6f6f7;
+  --card-side: var(--brand-soft);
+  /* Orange is a fill only, with dark text on top (--brand-text, ~6:1 on --brand). --accent is the
+     docs site's darker orange for links, the active outline and focus rings. */
+  --brand: #fb7600;
+  --brand-hover: #e06a00;
+  --brand-soft: rgb(251 118 0 / 0.14);
+  --brand-text: #1b1b1f;
+  --accent: #c25a00;
+  accent-color: var(--accent);
+  --ok: #18794e;
+  --ok-bg: rgb(16 185 129 / 0.14);
+  --fail: #b8272c;
+  --fail-bg: rgb(244 63 94 / 0.14);
+  --warn: #915930;
+  --warn-bg: rgb(234 179 8 / 0.14);
+  --shadow: 0 4px 20px -2px rgb(0 0 0 / 0.05);
+  --radius: 2rem;
+  --radius-sm: 1.5rem;
+  font-family: 'Outfit Variable', Outfit, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
   color: var(--text);
   background: var(--bg);
@@ -34,49 +42,63 @@ body {
   line-height: 1.5;
 }
 
-/* Full-width layout: a sticky top bar (brand, tabs, language) above a full-width main area. */
+/* Page: white with two soft orange washes, as on the docs home hero (static, no animation). */
 .app {
   min-block-size: 100vh;
   min-block-size: 100dvh; /* the mobile address bar does not count towards dvh */
   display: flex;
   flex-direction: column;
+  background-image:
+    radial-gradient(40rem 28rem at 8% -6%, rgb(251 118 0 / 0.1), transparent 70%),
+    radial-gradient(36rem 26rem at 96% 2%, rgb(200 129 67 / 0.12), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 .app > main {
   flex: 1;
-  inline-size: 100%;
+  inline-size: min(100%, 80rem);
+  margin-inline: auto;
   padding: 1rem 1.5rem 1.5rem;
 }
 
+/* Floating pill bar: brand, tabs, language. */
 .topbar {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: 1rem;
   z-index: 10;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 1.25rem;
-  padding-inline: 1.5rem;
-  background: var(--surface);
-  border-block-start: 4px solid var(--brand);
-  border-block-end: 1px solid var(--border);
+  inline-size: min(100% - 3rem, 80rem);
+  margin: 1rem auto 0.5rem;
+  padding: 0.5rem 1.5rem;
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .topbar {
+    background: rgb(255 255 255 / 0.97);
+  }
 }
 
 .brand {
-  align-self: center;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  font-weight: 700;
   white-space: nowrap;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .topbar > .ls-select {
-  align-self: center;
   margin-inline-start: auto;
 }
 
 .subtitle {
   margin-block: 0 1rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 h1 {
@@ -90,7 +112,7 @@ h3 {
 }
 
 h3 {
-  font-size: 1.05rem;
+  font-size: 1.1rem;
 }
 
 p {
@@ -134,16 +156,18 @@ code {
   /* beats the generic `select { inline-size: 100% }` form rule below */
   inline-size: auto;
   min-inline-size: 0;
+  min-block-size: 2.25rem;
   font: inherit;
-  font-size: 0.8rem;
-  padding: 0.15rem 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.85rem;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
   background: var(--surface);
   color: inherit;
 }
 
-/* Tabs live in the top bar; the active one gets an underline instead of a box. */
+/* Tabs live in the top bar as pills; the active one is filled peach (and bold, so colour is not
+   the only cue). */
 .tabs {
   display: flex;
   gap: 0.25rem;
@@ -154,27 +178,33 @@ code {
 .tabs [role='tab'] {
   font: inherit;
   font-size: 0.95rem;
-  padding: 0.75rem 0.9rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 1.1rem;
   border: 0;
-  border-block-end: 3px solid transparent;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.tabs [role='tab']:hover {
+  background: rgb(0 0 0 / 0.05);
 }
 
 .tabs [role='tab'][aria-selected='true'] {
-  border-block-end-color: var(--accent);
-  color: var(--text);
+  background: var(--brand);
+  color: var(--brand-text);
   font-weight: 600;
 }
 
 /* Panels and forms */
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
 }
 
 label {
@@ -186,7 +216,7 @@ label {
 label.inline {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   font-weight: 400;
 }
 
@@ -209,10 +239,11 @@ input[type='text'],
 input[type='file'] {
   inline-size: 100%;
   max-inline-size: 28rem;
+  min-block-size: 2.75rem;
   font: inherit;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
   background: var(--surface);
   color: inherit;
   transition:
@@ -228,6 +259,7 @@ select {
 
 textarea {
   max-inline-size: 44rem;
+  border-radius: var(--radius-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
   resize: vertical;
@@ -236,7 +268,7 @@ textarea {
 textarea:hover,
 select:hover:not(:disabled),
 input[type='text']:hover:not(:disabled) {
-  border-color: var(--brand);
+  border-color: var(--accent);
 }
 
 textarea:focus-visible,
@@ -247,16 +279,16 @@ input[type='text']:focus-visible {
 }
 
 input[type='file'] {
-  padding: 0.25rem;
+  padding: 0.35rem 0.5rem;
 }
 
 input[type='file']::file-selector-button {
   margin-inline-end: 0.65rem;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--brand-soft);
-  color: var(--accent);
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -272,9 +304,10 @@ input[type='file']::file-selector-button {
 .button {
   font: inherit;
   font-weight: 600;
-  padding: 0.55rem 1.1rem;
+  min-block-size: 2.75rem;
+  padding: 0.6rem 1.5rem;
   border: 1px solid var(--brand);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--brand);
   color: var(--brand-text);
   cursor: pointer;
@@ -287,8 +320,8 @@ input[type='file']::file-selector-button {
 
 .button-secondary {
   background: var(--surface);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--field-border);
+  color: var(--text);
 }
 
 .button-secondary:hover:not(:disabled) {
@@ -320,15 +353,17 @@ textarea:disabled {
 
 /* Messages */
 .error {
-  padding: 0.6rem 0.8rem;
+  padding: 0.75rem 1rem;
   border-inline-start: 4px solid var(--fail);
+  border-radius: 1rem;
   background: var(--fail-bg);
   color: var(--fail);
 }
 
 .notice {
-  padding: 0.6rem 0.8rem;
+  padding: 0.75rem 1rem;
   border-inline-start: 4px solid var(--warn);
+  border-radius: 1rem;
   background: var(--warn-bg);
   color: var(--warn);
 }
@@ -342,7 +377,8 @@ textarea:disabled {
   text-align: center;
 }
 
-/* Saved requests as selectable cards: label plus description. */
+/* Saved requests as selectable cards: label plus description. The selected card gets a peach ring
+   AND a check mark, so selection is not shown by colour alone. */
 fieldset.preset-cards {
   margin: 0 0 0.75rem;
   padding: 0;
@@ -358,26 +394,44 @@ fieldset.preset-cards {
 .preset-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  margin-block: 0.5rem;
-  padding: 0.7rem 0.9rem;
+  gap: 0.75rem;
+  margin-block: 0.6rem;
+  padding: 0.9rem 1.1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.65);
   font-weight: 400;
   cursor: pointer;
   transition:
     border-color 0.15s,
-    background-color 0.15s;
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .preset-card:hover {
-  border-color: var(--brand);
+  background: var(--surface);
+  border-color: var(--field-border);
 }
 
 .preset-card.is-selected {
-  border-color: var(--accent);
-  background: var(--brand-soft);
+  border-color: transparent;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+.preset-card.is-selected::after {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-text);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .preset-card:has(input:focus-visible) {
@@ -386,7 +440,7 @@ fieldset.preset-cards {
 }
 
 .preset-card input {
-  margin-block-start: 0.25rem;
+  margin-block-start: 0.3rem;
 }
 
 .preset-card strong {
@@ -425,6 +479,10 @@ fieldset[disabled] .preset-card {
   .spinner {
     animation: none;
   }
+
+  * {
+    transition: none !important;
+  }
 }
 
 /* Space between the QR and the paragraph after it (the wallet button, or the expiry message). */
@@ -439,7 +497,7 @@ fieldset[disabled] .preset-card {
 
 .qr-box:focus-visible {
   outline-offset: 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .how {
@@ -452,6 +510,11 @@ fieldset[disabled] .preset-card {
   .how-card {
     display: none;
   }
+
+  /* ...and a side card that holds nothing else would be an empty coloured box. */
+  .split-side:has(> .status-region > .how-card:only-child) {
+    display: none;
+  }
 }
 
 .how li {
@@ -462,7 +525,7 @@ fieldset[disabled] .preset-card {
 fieldset.source-choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  gap: 0.25rem 1.5rem;
   margin: 0 0 1rem;
   padding: 0;
   border: 0;
@@ -478,13 +541,40 @@ fieldset.source-choice {
   margin-block: 0;
 }
 
-/* Two columns on the request tabs: the form on the left, the QR / request link / result on the
-   right once a request starts. Stacks below 60rem. */
+/* Two columns on the request tabs: the form (sage card) on the left, the QR / request link / result
+   (lavender card) on the right once a request starts. Stacks below 60rem. */
 .split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: start;
+}
+
+.panel.split {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.split-main,
+.split-side {
+  min-inline-size: 0;
+  padding: 2rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.split-main {
+  background: var(--card-main);
+}
+
+.split-side {
+  background: var(--card-side);
+}
+
+.split-main > :first-child,
+.split-side > :first-child {
+  margin-block-start: 0;
 }
 
 .split-side .status-region {
@@ -513,12 +603,13 @@ fieldset.source-choice {
   max-inline-size: 100%;
 }
 
+/* The QR stays dark on white with a quiet zone, whatever the theme: scanners need the contrast. */
 .qr {
   display: inline-block;
-  padding: 0.5rem;
+  padding: 1rem;
   background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
   max-inline-size: 100%;
 }
 
@@ -532,7 +623,7 @@ fieldset.source-choice {
   inline-size: 100%;
   max-inline-size: 24rem;
   margin-block: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: #000;
 }
 
@@ -545,9 +636,9 @@ fieldset.source-choice {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   border: 2px solid;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-block-end: 1rem;
 }
 
@@ -594,10 +685,10 @@ fieldset.source-choice {
 }
 
 .card {
-  padding: 0.9rem 1rem;
+  padding: 1rem 1.25rem;
   margin-block-end: 1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 
@@ -724,6 +815,7 @@ fieldset.source-choice {
 .app-footer {
   padding: 0 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
   font-size: 0.9rem;
+  text-align: center;
 }
 
 /* Wallet link: a button-styled anchor; full width and larger on phones, where it is the main action. */
@@ -733,31 +825,35 @@ fieldset.source-choice {
   text-align: center;
 }
 
-/* Narrow screens: brand and language share the first row, tabs scroll on the second. The bar scrolls
-   away with the page (three sticky rows would eat a phone screen), and inputs are 16px so iOS does
-   not zoom into them on focus. */
+/* Narrow screens: brand and language share the first row, tabs become a full-width pill control on
+   the second. The bar scrolls away with the page (three sticky rows would eat a phone screen), and
+   inputs are 16px so iOS does not zoom into them on focus. */
 @media (max-width: 48rem) {
   .topbar {
     position: static;
     flex-wrap: wrap;
-    gap: 0 1rem;
-    padding-inline: 1rem;
+    gap: 0.25rem 1rem;
+    inline-size: calc(100% - 2rem);
+    margin-block-start: 0.75rem;
+    padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+    border-radius: var(--radius-sm);
   }
 
   .brand {
     flex: 1 1 0;
     min-inline-size: 0;
-    padding-block: 0.6rem;
+    padding-block: 0.4rem;
     white-space: normal;
   }
 
   .ls-select {
-    min-block-size: 2.5rem;
-    padding-inline: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
     font-size: 1rem;
   }
 
-  textarea {
+  textarea,
+  input[type='text'] {
     font-size: 1rem;
   }
 
@@ -768,8 +864,8 @@ fieldset.source-choice {
 
   input[type='radio'],
   input[type='checkbox'] {
-    inline-size: 1.15rem;
-    block-size: 1.15rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 
   .open-wallet {
@@ -781,14 +877,38 @@ fieldset.source-choice {
   .tabs {
     order: 3;
     inline-size: 100%;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.05);
+  }
+
+  .tabs [role='tab'] {
+    flex: 1;
+    text-align: center;
   }
 
   .app > main {
     padding-inline: 1rem;
   }
 
+  .split-main,
+  .split-side {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .panel {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+  }
+
   .app-footer {
     padding-inline: 1rem;
+  }
+
+  /* The primary action is full width, the secondary ones stack under it. */
+  .row .button {
+    flex: 1 1 100%;
   }
 }
 
