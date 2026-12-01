@@ -1,25 +1,33 @@
 {
-  "name": "presentation",
+  "name": "sunbird-rc-reference-verifier",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "install:all": "npm install && npm --prefix server install",
+    "dev": "concurrently -k -n server,web -c blue,green \"npm --prefix server run dev\" \"vite\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "vite",
+    "build": "tsc -b && vite build && npm --prefix server run build",
+    "start": "npm --prefix server run start",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "typecheck": "tsc -b && npm --prefix server run typecheck",
+    "test": "npm --prefix server run test"
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "concurrently": "^9.1.2",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"
