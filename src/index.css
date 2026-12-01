@@ -1,532 +1,919 @@
+/* "Soft" shape language (pills, large radii) in the Sunbird RC docs-site colours (VitePress theme,
+   light mode). Logical properties throughout so Arabic (rtl) mirrors without extra rules. */
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #3c3c43;
+  --muted: #67676c;
+  --border: #e2e2e3;
+  /* Form fields need a 3:1 edge against white; --border is decorative only. */
+  --field-border: #929295;
+  --card-main: #f6f6f7;
+  --card-side: var(--brand-soft);
+  /* Orange is a fill only, with dark text on top (--brand-text, ~6:1 on --brand). --accent is the
+     docs site's darker orange for links, the active outline and focus rings. */
+  --brand: #fb7600;
+  --brand-hover: #e06a00;
+  --brand-soft: rgb(251 118 0 / 0.14);
+  --brand-text: #1b1b1f;
+  --accent: #c25a00;
+  accent-color: var(--accent);
+  --ok: #18794e;
+  --ok-bg: rgb(16 185 129 / 0.14);
+  --fail: #b8272c;
+  --fail-bg: rgb(244 63 94 / 0.14);
+  --warn: #915930;
+  --warn-bg: rgb(234 179 8 / 0.14);
+  --shadow: 0 4px 20px -2px rgb(0 0 0 / 0.05);
+  --radius: 2rem;
+  --radius-sm: 1.5rem;
+  font-family: 'Outfit Variable', Outfit, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
+  color: var(--text);
+  background: var(--bg);
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
+* {
+  box-sizing: border-box;
+}
 
-.not-found { margin: 2rem; font-size: 1.25rem; }
+body {
+  margin: 0;
+  line-height: 1.5;
+}
 
-/* Language dropdown (LanguageSelect.tsx) — namespaced "ls-". Fixed top, inline end. The Transport
-   and Bank top bars reserve room for it (padding-inline below), so it needs a fixed width. */
+/* Page: white with two soft orange washes, as on the docs home hero (static, no animation). */
+.app {
+  min-block-size: 100vh;
+  min-block-size: 100dvh; /* the mobile address bar does not count towards dvh */
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(40rem 28rem at 8% -6%, rgb(251 118 0 / 0.1), transparent 70%),
+    radial-gradient(36rem 26rem at 96% 2%, rgb(200 129 67 / 0.12), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.app > main {
+  flex: 1;
+  inline-size: min(100%, 80rem);
+  margin-inline: auto;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+/* Floating pill bar: brand, tabs, language. */
+.topbar {
+  position: sticky;
+  inset-block-start: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  inline-size: min(100% - 3rem, 80rem);
+  margin: 1rem auto 0.5rem;
+  padding: 0.5rem 1.5rem;
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .topbar {
+    background: rgb(255 255 255 / 0.97);
+  }
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.topbar > .ls-select {
+  margin-inline-start: auto;
+}
+
+.subtitle {
+  margin-block: 0 1rem;
+  font-size: 0.95rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.mono,
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Language select */
 .ls-select {
-  position: fixed; inset-inline-end: 2.5rem; top: 1rem; z-index: 100;
-  width: 8.5rem;
-  font: inherit; font-size: 0.9rem; padding: 0.5rem 0.75rem;
-  background: #fff; color: #1d2433; cursor: pointer;
-  border: 2px solid #1d2433; border-radius: 0.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-}
-.ls-select:focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
-
-/* Back link (BackLink.tsx). In the Transport/Bank top bars it sits before the brand; the brand's
-   auto margin keeps the end-side item pushed to the end. On Theatre it floats in the top corner at
-   the inline start. */
-.back-link {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.4rem 0.8rem; font-size: 0.9rem; font-weight: 600; text-decoration: none;
-  color: #1d2433; background: #fff; border: 1.5px solid #c9ced9; border-radius: 999px;
-}
-.back-link:hover { border-color: #1d2433; }
-.back-link:focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
-.tp-topbar .back-link, .bp-topbar .back-link { margin-inline-end: 1.25rem; }
-.tp-topbar .tp-brand, .bp-topbar .bp-brand { margin-inline-end: auto; }
-.back-link-corner { position: absolute; top: 1rem; inset-inline-start: 1.25rem; }
-@media (prefers-reduced-motion: no-preference) {
-  .back-link { transition: border-color 140ms ease; }
-  .back-link svg { transition: transform 140ms ease; }
-  .back-link:hover svg { transform: translateX(-3px); }
-}
-/* Mirror the drawn arrows in RTL. `scale` applies before `transform`, so the hover translateX
-   values above and below flip with it and still move toward the arrow tip. */
-[dir='rtl'] .back-link svg, [dir='rtl'] .hm-go { scale: -1 1; }
-
-/* Home page (Home.tsx) — namespaced "hm-". */
-.hm-page {
-  min-height: 100vh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(2rem, 5vw, 3.5rem); padding: 4rem 1.5rem 6.5rem;
-  background:
-    radial-gradient(60rem 28rem at 50% -8rem, #e4e9f7 0%, transparent 70%),
-    #f6f7fa;
-  color: #1d2433; text-align: center;
-}
-.hm-head { max-width: 40rem; }
-.hm-title { margin: 0; font-size: clamp(2.25rem, 5.5vw, 3.75rem); line-height: 1.08; letter-spacing: -0.02em; }
-.hm-sub { margin: 1rem 0 0; font-size: 1.1875rem; line-height: 1.5; color: #4a5468; }
-.hm-options {
-  display: grid; grid-template-columns: repeat(4, minmax(13rem, 1fr));
-  gap: 1.5rem; width: min(100%, 78rem);
-}
-@media (max-width: 64rem) {
-  .hm-options { grid-template-columns: repeat(2, 1fr); width: min(100%, 48rem); }
-}
-@media (max-width: 34rem) {
-  .hm-options { grid-template-columns: 1fr; width: 100%; }
-}
-/* --hm-accent is the same colour each page uses for its own buttons. */
-.hm-theatre { --hm-accent: #9c1f1f; --hm-tint: #f8e9e9; }
-.hm-transport { --hm-accent: #1f3a8a; --hm-tint: #e6ecfa; }
-.hm-bank { --hm-accent: #6c4fe0; --hm-tint: #eeeafc; }
-.hm-education { --hm-accent: #1f6a4a; --hm-tint: #e7f3ec; }
-.hm-card {
-  position: relative;
-  display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start;
-  padding: 1.75rem 1.5rem 1.5rem; text-align: start; text-decoration: none;
-  background: #fff; color: inherit;
-  border: 1px solid #dfe3ec; border-top: 4px solid var(--hm-accent); border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 12px 28px -18px rgba(29, 36, 51, 0.35);
-}
-.hm-art {
-  display: grid; place-items: center; width: 100%; height: 11rem; margin-bottom: 0.75rem; padding: 0.75rem;
-  border-radius: 0.75rem; background: var(--hm-tint); overflow: hidden;
-}
-/* Every drawing gets the same square box, so the 3:2 bus and the square movie/bank art line up.
-   --hm-zoom tunes how much of that box the drawing's subject fills. */
-.hm-art img { width: 9.5rem; height: 9.5rem; object-fit: contain; scale: var(--hm-zoom, 1); }
-.hm-transport { --hm-zoom: 1.25; }
-.hm-card-title { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
-.hm-card-note { font-size: 1rem; line-height: 1.45; color: #4a5468; }
-.hm-go { margin-top: 1rem; align-self: flex-end; color: var(--hm-accent); }
-.hm-card:focus-visible { outline: 3px solid var(--hm-accent); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .hm-card { transition: transform 160ms ease, box-shadow 160ms ease; }
-  .hm-go { transition: transform 160ms ease; }
-  .hm-art img { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .hm-card:hover .hm-art img,
-  .hm-card:focus-visible .hm-art img { transform: scale(1.08) translateY(-3px); }
-  .hm-card:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 18px 32px -16px rgba(29, 36, 51, 0.45); }
-  .hm-card:hover .hm-go { transform: translateX(4px); }
-}
-.hm-card:hover { box-shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 18px 32px -16px rgba(29, 36, 51, 0.45); }
-
-/* Transport page (TransportPortal.tsx) — namespaced "tp-" so it can't collide with the other pages. */
-.tp-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 85% 0%, rgba(255,255,255,0.7), transparent 50%),
-    linear-gradient(180deg, #dce6fb 0%, #eef2fb 45%, #f5f8fd 100%);
-  color: #162140;
+  /* beats the generic `select { inline-size: 100% }` form rule below */
+  inline-size: auto;
+  min-inline-size: 0;
+  min-block-size: 2.25rem;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.85rem;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
 }
 
-.tp-topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-block: 1rem;
-  padding-inline: clamp(1.25rem, 4vw, 3rem) calc(8.5rem + 3.5rem);
-  background: #fff; box-shadow: 0 1px 0 rgba(22,33,64,0.06);
+/* Tabs live in the top bar as pills; the active one is filled peach (and bold, so colour is not
+   the only cue). */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
 }
-.tp-brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1rem; }
-.tp-mark {
-  width: 2.1rem; height: 2.1rem; border-radius: 0.6rem;
-  background: linear-gradient(135deg,#2a4ba8,#1f3a8a);
-  display: grid; place-items: center;
-}
-.tp-live-pill { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #2fae6b; font-weight: 600; }
-.tp-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #2fae6b; box-shadow: 0 0 0 3px rgba(47,174,107,0.18); }
 
-.tp-main {
-  max-width: 68rem; margin: 0 auto;
-  padding: clamp(2.5rem,6vw,4.5rem) clamp(1.25rem,4vw,3rem) 5rem;
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem,5vw,4.5rem);
+.tabs [role='tab'] {
+  font: inherit;
+  font-size: 0.95rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.tabs [role='tab']:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--brand);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+/* Panels and forms */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+label {
+  display: block;
+  margin-block: 0.75rem 0.25rem;
+  font-weight: 600;
+}
+
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+fieldset.inline {
+  border: 0;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+fieldset.inline legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+/* Form controls: compact, not full width. Single-line controls stop at 28rem, selects size to
+   their longest option, the JSON textarea gets more room. */
+textarea,
+select,
+input[type='text'],
+input[type='file'] {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  min-block-size: 2.75rem;
+  font: inherit;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+select {
+  inline-size: auto;
+  min-inline-size: 12rem;
+  max-inline-size: 100%;
+}
+
+textarea {
+  max-inline-size: 44rem;
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+textarea:hover,
+select:hover:not(:disabled),
+input[type='text']:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+textarea:focus-visible,
+select:focus-visible,
+input[type='text']:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+input[type='file'] {
+  padding: 0.35rem 0.5rem;
+}
+
+input[type='file']::file-selector-button {
+  margin-inline-end: 0.65rem;
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  min-block-size: 2.75rem;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-text);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+
+.button-secondary {
+  background: var(--surface);
+  border-color: var(--field-border);
+  color: var(--text);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+.row .grow {
+  flex: 1 1 14rem;
+  inline-size: auto;
+}
+
+.button:disabled,
+select:disabled,
+input[type='text']:disabled,
+textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.link-button {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Messages */
+.error {
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--fail);
+  border-radius: 1rem;
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: 1rem;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.status-region {
+  margin-block-start: 1rem;
+}
+
+/* Presentation QR and camera */
+.qr-box {
+  text-align: center;
+}
+
+/* Saved requests as selectable cards: label plus description. The selected card gets a peach ring
+   AND a check mark, so selection is not shown by colour alone. */
+fieldset.preset-cards {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.preset-cards legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+  font-weight: 600;
+}
+
+.preset-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-block: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.65);
+  font-weight: 400;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.preset-card:hover {
+  background: var(--surface);
+  border-color: var(--field-border);
+}
+
+.preset-card.is-selected {
+  border-color: transparent;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+.preset-card.is-selected::after {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.preset-card:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.preset-card input {
+  margin-block-start: 0.3rem;
+}
+
+.preset-card strong {
+  display: block;
+}
+
+.preset-desc {
+  display: block;
+  font-size: 0.9rem;
+}
+
+fieldset[disabled] .preset-card {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Waiting spinner: decorative; the words carry the meaning. Still for reduced-motion users. */
+.spinner {
+  display: inline-block;
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  vertical-align: -0.1em;
+  border: 2px solid var(--border);
+  border-block-start-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+/* Space between the QR and the paragraph after it (the wallet button, or the expiry message). */
+.qr-box .qr + p {
+  margin-block-start: 1.25rem;
+}
+
+/* An expired request keeps the QR visible but dimmed, and offers a new request instead. */
+.qr-box.is-expired .qr {
+  opacity: 0.3;
+}
+
+.qr-box:focus-visible {
+  outline-offset: 6px;
+  border-radius: var(--radius-sm);
+}
+
+.how {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+/* Stacked columns: the explainer would sit under the Request button; skip it on small screens. */
+@media (max-width: 60rem) {
+  .how-card {
+    display: none;
+  }
+
+  /* ...and a side card that holds nothing else would be an empty coloured box. */
+  .split-side:has(> .status-region > .how-card:only-child) {
+    display: none;
+  }
+}
+
+.how li {
+  margin-block: 0.25rem;
+}
+
+/* "Request from" choice above the request form. */
+fieldset.source-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.source-choice legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+  font-weight: 600;
+}
+
+.source-choice label {
+  margin-block: 0;
+}
+
+/* Two columns on the request tabs: the form (sage card) on the left, the QR / request link / result
+   (lavender card) on the right once a request starts. Stacks below 60rem. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
   align-items: start;
 }
-@media (max-width: 56rem) { .tp-main { grid-template-columns: 1fr; } }
 
-.tp-eyebrow {
-  display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #1f3a8a; background: #e4ecfb;
-  padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 1rem;
-}
-.tp-intro h1 { font-size: clamp(1.8rem,3.4vw,2.6rem); line-height: 1.15; margin: 0 0 1rem; }
-.tp-intro p { color: #4a5b85; font-size: 1rem; line-height: 1.65; max-width: 30rem; margin: 0 0 2rem; }
-
-.tp-steps { list-style: none; margin: 0 0 2.25rem; padding: 0; display: flex; flex-direction: column; gap: 1rem; max-width: 28rem; }
-.tp-steps li { display: flex; gap: 0.9rem; align-items: flex-start; font-size: 0.92rem; color: #2c3b63; }
-.tp-num {
-  flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%;
-  background: #e4ecfb; color: #1f3a8a; font-weight: 700; font-size: 0.8rem;
-  display: grid; place-items: center;
+.panel.split {
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.tp-perks { display: flex; flex-direction: column; gap: 0.9rem; max-width: 28rem; }
-.tp-perk { display: flex; gap: 0.8rem; align-items: flex-start; font-size: 0.88rem; color: #2c3b63; }
-.tp-ic {
-  flex: none; width: 1.9rem; height: 1.9rem; border-radius: 0.55rem;
-  background: #fff; box-shadow: 0 0.3rem 0.8rem -0.4rem rgba(31,58,138,0.3);
-  display: grid; place-items: center;
-}
-.tp-perk strong { display: block; color: #162140; }
-
-.tp-ticket-wrap { display: flex; justify-content: center; }
-.tp-portal {
-  width: 100%; max-width: 24rem;
-  background: #fff; border-radius: 1.5rem;
-  box-shadow: 0 1.5rem 3rem -1.2rem rgba(31,58,138,0.35), 0 0 0 1px rgba(31,58,138,0.05);
-  padding: 1.5rem;
-}
-.tp-ticket {
-  border-radius: 1.25rem;
-  background: linear-gradient(145deg,#e3ecfd,#d2e0fa);
-  padding: 1.25rem 1.25rem 1.5rem;
-}
-.tp-ticket-label { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #4a5b85; margin: 0 0 0.9rem; }
-
-.tp-qr-card {
-  background: #fff; border-radius: 1rem; padding: 1rem;
-  display: grid; place-items: center;
-  box-shadow: 0 0.5rem 1.25rem -0.6rem rgba(31,58,138,0.3);
-}
-.tp-qr-card svg { width: min(13rem,70vw); height: min(13rem,70vw); }
-
-.tp-ticket-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; font-size: 0.85rem; color: #45537a; }
-.tp-status-text { margin: 0; font-size: 0.95rem; color: #2c3b63; }
-
-.tp-cta-row { padding-top: 1.25rem; }
-.tp-cta {
-  width: 100%; font: inherit; font-size: 0.95rem; font-weight: 700;
-  padding: 0.85rem; border: 0; border-radius: 999px; cursor: pointer;
-  background: #1f3a8a; color: #fff;
-  box-shadow: 0 0.6rem 1.25rem -0.5rem rgba(31,58,138,0.6);
-}
-.tp-cta:focus-visible { outline: 3px solid #1f3a8a; outline-offset: 3px; }
-
-.tp-result-chip {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em;
-  padding: 0.3rem 0.8rem; border-radius: 999px; color: #fff;
-}
-.tp-result-chip.ok { background: #1f8a5a; }
-.tp-result-chip.bad { background: #c23b3b; }
-.tp-headline { font-size: 1.1rem; font-weight: 700; margin: 0.75rem 0 1rem; }
-
-.tp-claim-rows { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; }
-.tp-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.8rem; background: #fff; border-radius: 0.65rem; font-size: 0.85rem; }
-.tp-row dt { margin: 0; color: #5b6b8c; }
-.tp-row dd { margin: 0; font-weight: 600; color: #13203f; text-align: end; unicode-bidi: plaintext; }
-.tp-row.tp-discount { background: #1f3a8a; }
-.tp-row.tp-discount dt, .tp-row.tp-discount dd { color: #fff; font-weight: 700; }
-
-/*
-  Bank page only (BankPortal.tsx) — account-opening site chrome + a step-tracker verification
-  card, instead of the shared centered .page template. Namespaced "bp-" like transport's "tp-".
-*/
-.bp-page { min-height: 100vh; background: #f4f5f7; color: #1b2130; }
-
-.bp-topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-block: 1rem; padding-inline: clamp(1.25rem,4vw,3rem) calc(8.5rem + 3.5rem); background: #fff;
-  box-shadow: 0 1px 0 rgba(20,24,34,0.06);
-}
-.bp-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1rem; color: #1b2130; }
-.bp-mark { width: 2rem; height: 2rem; border-radius: 0.55rem; background: #6c4fe0; display: grid; place-items: center; flex: none; }
-.bp-nav { display: flex; gap: 1.75rem; font-size: 0.85rem; color: #5c6475; }
-.bp-nav .current { color: #1b2130; font-weight: 700; }
-
-.bp-hero { width: 100%; max-width: 50rem; margin: 0 auto; text-align: center; padding: clamp(2.5rem,6vw,4rem) 1.25rem 2.5rem; }
-.bp-eyebrow {
-  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #6c4fe0; background: #efe9fd;
-  padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 1rem;
-}
-.bp-hero h1 { font-size: clamp(1.6rem,3.6vw,2.4rem); line-height: 1.2; margin: 0 0 1rem; color: #161a2b; }
-.bp-hero p { max-width: 34rem; margin: 0 auto; color: #5c6475; font-size: 1rem; line-height: 1.65; }
-.bp-hero-trust {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2.5rem;
-  margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid #e9eaf0;
-}
-.bp-trust-item { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; color: #3a4254; font-weight: 600; }
-.bp-trust-ic { width: 1.9rem; height: 1.9rem; border-radius: 0.5rem; background: #f3f0fc; display: grid; place-items: center; flex: none; }
-
-.bp-card-wrap { display: flex; justify-content: center; padding: 0 1.25rem 4rem; }
-.bp-card {
-  width: 100%; max-width: 30rem; background: #fff; border-radius: 1.25rem;
-  box-shadow: 0 1px 2px rgba(20,24,34,0.04), 0 1.25rem 2.5rem -1.5rem rgba(20,24,34,0.25);
-  padding: 2.25rem 2rem 2rem;
-}
-.bp-card-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem; color: #1b2130; margin-bottom: 1.75rem; }
-
-.bp-stepper { list-style: none; margin: 0 0 1.75rem; padding: 0; }
-.bp-step { display: flex; gap: 1rem; }
-.bp-step-rail { display: flex; flex-direction: column; align-items: center; }
-.bp-step-dot { width: 2.1rem; height: 2.1rem; border-radius: 50%; flex: none; display: grid; place-items: center; }
-.bp-step-line { width: 2px; flex: 1; min-height: 2.25rem; background: #e4e6ec; }
-.bp-step:last-child .bp-step-line { display: none; }
-.bp-step-body { padding-bottom: 1.75rem; }
-.bp-step-body h4 { margin: 0 0 0.2rem; font-size: 1rem; }
-.bp-step-body p { margin: 0; font-size: 0.85rem; color: #7a8296; }
-
-.bp-step.done .bp-step-dot { background: #6c4fe0; }
-.bp-step.done .bp-step-line { background: #6c4fe0; }
-.bp-step.active .bp-step-dot { border: 3px solid #6c4fe0; background: #fff; }
-.bp-ring-fill { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #6c4fe0; display: block; }
-.bp-step.pending .bp-step-dot { border: 2px solid #e4e6ec; background: #fff; }
-.bp-step.pending .bp-step-body h4 { color: #9aa1b3; }
-.bp-step.final-ok .bp-step-dot { background: #1f8a5a; }
-.bp-step.final-bad .bp-step-dot { background: #c23b3b; }
-
-.bp-divider { border: none; border-top: 1px solid #ebedf2; margin: 0 0 1.5rem; }
-
-.bp-qr-block { text-align: center; }
-.bp-lead { font-size: 0.92rem; color: #3a4254; margin: 0 0 1.25rem; }
-.bp-qr-card {
-  display: inline-grid; place-items: center; padding: 0.9rem;
-  background: #fff; border: 1px solid #e4e6ec; border-radius: 0.85rem;
-  box-shadow: 0 0.4rem 1rem -0.6rem rgba(20,24,34,0.25);
-}
-.bp-qr-cap { margin-top: 0.9rem; font-size: 0.78rem; color: #8891a3; }
-.bp-status-text { margin: 0 0 1rem; font-size: 0.95rem; color: #2c3b63; }
-
-.bp-cta {
-  margin-top: 0.5rem; font: inherit; font-size: 0.95rem; font-weight: 700;
-  padding: 0.75rem 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
-  background: #6c4fe0; color: #fff;
-}
-.bp-cta:focus-visible { outline: 3px solid #6c4fe0; outline-offset: 3px; }
-
-.bp-result-name { text-align: center; font-weight: 700; font-size: 1.05rem; margin: 0 0 1.5rem; }
-
-.bp-section + .bp-section { margin-top: 1.5rem; }
-.bp-section h3 { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: #8891a3; margin: 0 0 0.75rem; }
-.bp-kv { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-size: 0.9rem; }
-.bp-kv + .bp-kv { border-top: 1px dashed #eef0f4; }
-.bp-kv dt { margin: 0; color: #5c6475; }
-.bp-kv dd { margin: 0; font-weight: 600; color: #1b2130; text-align: end; unicode-bidi: plaintext; }
-
-.bp-guardian-note { margin-top: 0.75rem; font-size: 0.82rem; color: #8891a3; background: #f7f8fa; padding: 0.6rem 0.8rem; border-radius: 0.6rem; }
-
-.bp-pill-btn {
-  margin-top: 2rem; display: block; width: 100%; text-align: center;
-  font: inherit; font-size: 0.9rem; font-weight: 700; color: #6c4fe0;
-  background: #fff; border: 1.5px solid #6c4fe0; border-radius: 999px;
-  padding: 0.75rem; cursor: pointer;
-}
-.bp-pill-btn:focus-visible { outline: 3px solid #6c4fe0; outline-offset: 3px; }
-
-.bp-pendencias { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.bp-pendencias li { font-size: 0.88rem; color: #7a2b25; background: #fbecea; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
-
-/*
-  Theatre page only (TheatrePortal.tsx) — a ticket-stub layout instead of the shared centered
-  .page template. Namespaced "tt-" like transport's "tp-" and bank's "bp-".
-*/
-.tt-page { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 1.25rem; background: #eef0f3; color: #1c1a18; }
-
-.tt-ticket { width: min(100%, 24rem); background: #fff; border-radius: 1.1rem; box-shadow: 0 1.25rem 2.5rem -1.4rem rgba(28,26,24,0.35); overflow: hidden; }
-
-.tt-top { padding: 1.75rem 1.5rem 1.5rem; display: flex; gap: 1rem; }
-.tt-top-text { flex: 1; min-width: 0; }
-.tt-top h1 { margin: 0 0 0.4rem; font-size: 1.3rem; line-height: 1.25; color: #1c1a18; }
-.tt-meta { margin: 0 0 1.25rem; font-size: 0.82rem; color: #8a847a; }
-.tt-poster { flex: none; width: 4.5rem; height: 5.75rem; border-radius: 0.5rem; object-fit: cover; background: linear-gradient(160deg,#9c1f1f,#5c1313); }
-.tt-venue-name { font-weight: 700; font-size: 0.95rem; margin: 0 0 0.35rem; }
-.tt-venue-addr { font-size: 0.82rem; color: #8a847a; line-height: 1.5; margin: 0; }
-
-.tt-session { padding: 0 1.5rem; }
-.tt-session h3 { font-size: 1.05rem; letter-spacing: 0.02em; margin: 1.5rem 0 0.6rem; }
-.tt-row { font-size: 0.95rem; display: flex; gap: 0.6rem; align-items: center; margin: 0 0 1.1rem; }
-.tt-sep { color: #cfc9bf; }
-.tt-type-label { font-size: 0.95rem; margin: 0 0 0.6rem; }
-
-.tt-options { display: flex; gap: 0.6rem; padding: 0 1.5rem 1.5rem; }
-.tt-options button {
-  font: inherit; font-size: 0.85rem; padding: 0.45rem 1.1rem;
-  border: 1.5px solid #9c1f1f; border-radius: 999px;
-  background: #fff; color: #9c1f1f; cursor: pointer; font-weight: 600;
-}
-.tt-options button[aria-pressed='true'] { background: #9c1f1f; color: #fff; }
-.tt-options button:focus-visible { outline: 3px solid #9c1f1f; outline-offset: 2px; }
-
-.tt-perf { position: relative; height: 1px; margin: 0 0 1.5rem; }
-.tt-perf::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 2px dashed #d8d3ca; }
-.tt-notch { position: absolute; top: -0.9rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #eef0f3; }
-.tt-notch-left { left: -0.9rem; }
-.tt-notch-right { right: -0.9rem; }
-
-.tt-qr-zone { padding: 0 1.5rem 1.5rem; text-align: center; }
-.tt-qr-card { display: inline-grid; place-items: center; padding: 1rem; background: #fff; border: 1px solid #efece6; border-radius: 0.75rem; }
-.tt-qr-cap { margin: 1rem 0 0; font-size: 0.82rem; color: #8a847a; }
-.tt-qr-cap b { color: #1c1a18; }
-.tt-status-text { margin: 0 0 1rem; font-size: 0.95rem; color: #3a362f; }
-
-.tt-cta { margin: 0 1.5rem 1.5rem; display: block; width: calc(100% - 3rem); font: inherit; font-size: 0.95rem; font-weight: 700; padding: 0.8rem; border: 0; border-radius: 999px; cursor: pointer; background: #9c1f1f; color: #fff; }
-.tt-cta:focus-visible { outline: 3px solid #9c1f1f; outline-offset: 3px; }
-
-.tt-result-icon { width: 3.25rem; height: 3.25rem; border-radius: 50%; margin: 0 auto 1rem; display: grid; place-items: center; }
-.tt-result-icon.ok { background: #1f8a5a; }
-.tt-result-icon.bad { background: #c23b3b; }
-.tt-result-title { font-weight: 700; font-size: 1.1rem; margin: 0 0 0.3rem; }
-.tt-result-sub { font-size: 0.85rem; color: #8a847a; margin: 0; }
-
-.tt-foot { padding: 0 1.5rem 1.75rem; }
-.tt-foot-list { margin: 0; }
-.tt-line { display: flex; justify-content: space-between; font-size: 0.9rem; color: #5c5750; padding: 0.45rem 0; }
-.tt-line dt, .tt-line dd { margin: 0; }
-.tt-total { border-top: 1px solid #efece6; margin-top: 0.3rem; padding-top: 0.8rem; font-weight: 700; color: #1c1a18; font-size: 0.98rem; }
-.tt-total dd.ok { color: #1f8a5a; }
-.tt-total dd.bad { color: #c23b3b; }
-.tt-discount dt, .tt-discount dd { color: #9c1f1f; font-weight: 700; }
-
-/*
-  Education page only (EducationPortal.tsx) — full-disclosure transfer-admissions review,
-  laid out as a university back-office record screen (sidebar + profile header + detail
-  panels). Namespaced "ed-" like the other relying-party pages.
-*/
-.ed-shell { min-height: 100vh; display: flex; background: #f3f6f4; color: #15291f; }
-
-.ed-sidebar {
-  width: 16rem; flex: none; background: #fff; border-inline-end: 1px solid #e7ece9;
-  padding: 1.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.25rem;
-}
-.ed-sidebar-brand {
-  display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 0.98rem;
-  color: #15291f; text-decoration: none; margin-bottom: 1.75rem; padding: 0 0.25rem;
-}
-.ed-mark { width: 2rem; height: 2rem; border-radius: 0.55rem; background: #1f6a4a; display: grid; place-items: center; flex: none; }
-.ed-sidebar nav { display: flex; flex-direction: column; gap: 0.2rem; }
-.ed-sidebar-item {
-  display: block; padding: 0.65rem 0.75rem; border-radius: 0.6rem;
-  font-size: 0.92rem; color: #5c6e64; text-decoration: none; cursor: default;
-}
-.ed-sidebar-item.current { background: #e7f3ec; color: #1f6a4a; font-weight: 700; }
-.ed-sidebar-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid #eef2ef; display: flex; flex-direction: column; gap: 0.2rem; }
-.ed-sidebar-foot .ed-sidebar-item { cursor: pointer; }
-
-.ed-main { flex: 1; min-width: 0; padding: clamp(1.5rem,3vw,2.5rem) clamp(1.25rem,3vw,3rem) 4rem; max-width: 72rem; }
-.ed-back { margin-bottom: 1.25rem; }
-
-.ed-profile-card {
-  background: #fff; border-radius: 1.25rem; padding: clamp(1.5rem,3vw,2.25rem);
-  box-shadow: 0 1px 2px rgba(21,41,31,0.04), 0 1.25rem 2.5rem -1.5rem rgba(21,41,31,0.25);
-  margin-bottom: 1.5rem;
-}
-.ed-profile-card h1 { font-size: clamp(1.4rem,2.6vw,1.9rem); margin: 0 0 0.3rem; }
-.ed-profile-sub { margin: 0 0 1.75rem; color: #7c8c83; font-size: 0.92rem; }
-
-.ed-profile-body { display: grid; grid-template-columns: 13rem 1fr 1fr; gap: clamp(1.5rem,3vw,2.5rem); align-items: start; }
-@media (max-width: 56rem) { .ed-profile-body { grid-template-columns: 1fr 1fr; } .ed-profile-body > :first-child { grid-column: 1 / -1; max-width: 13rem; } }
-@media (max-width: 34rem) { .ed-profile-body { grid-template-columns: 1fr; } .ed-profile-body > :first-child { max-width: none; } }
-
-.ed-photo-col { display: flex; flex-direction: column; gap: 0.75rem; }
-.ed-photo-box {
-  aspect-ratio: 1 / 1; border-radius: 0.85rem; background: #f1f8f4;
-  display: grid; place-items: center; text-align: center; padding: 1rem; overflow: hidden;
-}
-.ed-photo-idle, .ed-photo-verified, .ed-photo-qr { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-.ed-cta-small { width: 100%; font-size: 0.8rem; padding: 0.55rem 0.9rem; }
-.ed-photo-idle p { margin: 0; font-size: 0.82rem; color: #4f6058; }
-.ed-photo-verified { color: #1f8a5a; }
-.ed-photo-verified .ed-check-ic { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #1f8a5a; color: #fff; display: grid; place-items: center; font-size: 1.3rem; }
-.ed-photo-verified p { margin: 0; font-weight: 700; font-size: 0.88rem; }
-.ed-qr-cap { margin: 0; text-align: center; font-size: 0.72rem; color: #7c8c83; }
-
-.ed-field-col { display: flex; flex-direction: column; gap: 1.25rem; }
-.ed-field label { display: block; font-size: 0.8rem; color: #7c8c83; margin-bottom: 0.3rem; }
-.ed-field .value { font-size: 1rem; font-weight: 600; color: #15291f; }
-
-.ed-cta {
-  font: inherit; font-size: 0.85rem; font-weight: 700;
-  padding: 0.6rem 1.1rem; border: 0; border-radius: 999px; cursor: pointer;
-  background: #1f6a4a; color: #fff;
-}
-.ed-cta:focus-visible { outline: 3px solid #1f6a4a; outline-offset: 3px; }
-.ed-status-text { margin: 0; font-size: 0.82rem; color: #4f6058; }
-
-.ed-pill {
-  display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 700;
-  padding: 0.25rem 0.75rem; border-radius: 999px;
-}
-.ed-pill.notRequested { background: #f1f1f3; color: #6b7280; }
-.ed-pill.pending { background: #fdf3e3; color: #b4790c; }
-.ed-pill.ok { background: #e4f5ec; color: #1f8a5a; }
-.ed-pill.bad { background: #fbecea; color: #c23b3b; }
-
-.ed-progress-track { height: 0.5rem; background: #e7ece9; border-radius: 999px; overflow: hidden; margin-top: 0.4rem; }
-.ed-progress-fill { height: 100%; background: #1f6a4a; border-radius: inherit; transition: width 200ms ease; }
-.ed-progress-count { margin: 0.4rem 0 0; font-size: 0.78rem; color: #7c8c83; }
-
-.ed-lower { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; }
-@media (max-width: 56rem) { .ed-lower { grid-template-columns: 1fr; } }
-
-.ed-panel {
-  background: #fff; border-radius: 1.25rem; padding: 1.5rem 1.75rem 1.75rem;
-  box-shadow: 0 1px 2px rgba(21,41,31,0.04), 0 1.25rem 2.5rem -1.5rem rgba(21,41,31,0.25);
-}
-.ed-panel-head { margin-bottom: 1.1rem; }
-.ed-panel-head h2 { margin: 0; font-size: 1.2rem; }
-
-.ed-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; }
-.ed-info-item label { display: block; font-size: 0.8rem; color: #7c8c83; margin-bottom: 0.3rem; }
-.ed-info-item .value { font-size: 0.98rem; font-weight: 600; color: #15291f; }
-
-.ed-review-note { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #eef2ef; }
-.ed-review-note h3 { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: #7c8c83; margin: 0 0 0.75rem; }
-.ed-review-note ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.ed-review-note li { font-size: 0.88rem; color: #7a2b25; background: #fbecea; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
-
-.ed-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-top: 1px solid #eef2ef; }
-.ed-row:first-child { border-top: none; padding-top: 0; }
-.ed-row .label { font-size: 0.92rem; color: #33493e; }
-
-.ed-pill-btn {
-  margin-top: 1.25rem; display: block; width: 100%; text-align: center;
-  font: inherit; font-size: 0.9rem; font-weight: 700; color: #1f6a4a;
-  background: #fff; border: 1.5px solid #1f6a4a; border-radius: 999px;
-  padding: 0.75rem; cursor: pointer;
-}
-.ed-pill-btn:focus-visible { outline: 3px solid #1f6a4a; outline-offset: 3px; }
-
-/* Credential checks: rows resolve one at a time (useCheckSequence), each swapping a spinner
-   for a check mark before the next row starts spinning. */
-.ed-row-label-wrap { display: flex; align-items: center; gap: 0.75rem; }
-.ed-check-status { position: relative; width: 1.1rem; height: 1.1rem; flex: none; }
-.ed-check-status .ed-spinner, .ed-check-mark {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-.ed-check-mark {
-  opacity: 0; transform: scale(0.5); border-radius: 50%;
-  background: #1f8a5a; color: #fff; font-size: 0.68rem; line-height: 1;
-}
-.ed-check-row.is-notRequested .ed-check-status { opacity: 0.35; }
-.ed-check-row.is-notRequested .ed-spinner { opacity: 0; animation: none; }
-.ed-check-row.is-waiting .ed-check-status { opacity: 0.35; }
-.ed-check-row.is-waiting .ed-spinner { opacity: 0; animation: none; }
-.ed-check-row.is-checking .ed-spinner { opacity: 1; }
-.ed-check-row.is-done .ed-spinner { opacity: 0; }
-.ed-check-row.is-done .ed-check-mark { opacity: 1; transform: scale(1); }
-.ed-row-status-text { font-size: 0.78rem; color: #7c8c83; font-weight: 600; }
-.ed-check-row.is-done .ed-row-status-text { color: #1f8a5a; }
-
-.ed-decision-row { opacity: 0; transform: translateY(4px); transition: opacity 320ms ease, transform 320ms ease; }
-.ed-decision-row.is-visible { opacity: 1; transform: translateY(0); }
-
-.ed-spinner {
-  width: 100%; height: 100%; border-radius: 50%;
-  border: 2px solid #e7ece9; border-top-color: #1f6a4a;
-  animation: ed-spin 0.8s linear infinite;
-}
-.ed-photo-verified .ed-spinner { width: 2rem; height: 2rem; position: static; }
-@keyframes ed-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .ed-spinner { animation: none; }
-  .ed-check-status .ed-spinner, .ed-check-mark, .ed-decision-row { transition: none; }
+.split-main,
+.split-side {
+  min-inline-size: 0;
+  padding: 2rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-/* Shared "Discount Applied" tick (TheatrePortal, TransportPortal) — pops in once the student
-   is eligible, instead of appearing as static text. */
-.tick-row { display: inline-flex; align-items: center; gap: 0.4rem; }
-.tick {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 1rem; height: 1rem; border-radius: 50%; flex: none; font-size: 0.62rem; line-height: 1;
-  animation: tick-pop 480ms cubic-bezier(0.34,1.56,0.64,1) both;
-  animation-delay: 250ms;
+.split-main {
+  background: var(--card-main);
 }
-.tick.on-light { background: #1f8a5a; color: #fff; }
-.tick.on-dark { background: #fff; color: #1f3a8a; }
-@keyframes tick-pop {
-  0% { transform: scale(0); opacity: 0; }
-  65% { transform: scale(1.2); opacity: 1; }
-  100% { transform: scale(1); }
+
+.split-side {
+  background: var(--card-side);
 }
-@media (prefers-reduced-motion: reduce) { .tick { animation: none; } }
+
+.split-main > :first-child,
+.split-side > :first-child {
+  margin-block-start: 0;
+}
+
+.split-side .status-region {
+  margin-block-start: 0;
+}
+
+/* Build request: the field list sits above the QR block in the right column. */
+.split-side fieldset {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 60rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Request link under the QR: the text box may grow wider than a normal field. */
+.link-box {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.link-box input {
+  max-inline-size: 100%;
+}
+
+/* The QR stays dark on white with a quiet zone, whatever the theme: scanners need the contrast. */
+.qr {
+  display: inline-block;
+  padding: 1rem;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  max-inline-size: 100%;
+}
+
+.qr svg,
+.camera {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.camera {
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  margin-block: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+
+/* Result */
+.result {
+  margin-block-start: 1rem;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid;
+  border-radius: var(--radius-sm);
+  margin-block-end: 1rem;
+}
+
+.verdict p {
+  margin: 0;
+}
+
+.verdict-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.verdict-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.verdict-valid {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.verdict-invalid {
+  color: var(--fail);
+  background: var(--fail-bg);
+}
+
+/* Incomplete and untrusted are both "not accepted yet"; the symbol and the words tell them apart. */
+.verdict-incomplete,
+.verdict-untrusted {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.verdict-note {
+  color: var(--text);
+}
+
+.card {
+  padding: 1rem 1.25rem;
+  margin-block-end: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.checks,
+.reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.check {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.check-state {
+  font-weight: 600;
+}
+
+.check-ok .check-state {
+  color: var(--ok);
+}
+
+.check-failed .check-state {
+  color: var(--fail);
+}
+
+.check-not_checked .check-state {
+  color: var(--warn);
+}
+
+.trust {
+  font-weight: 700;
+  margin-block-end: 0.25rem;
+}
+
+.trust-trusted {
+  color: var(--ok);
+}
+
+.trust-untrusted {
+  color: var(--fail);
+}
+
+.trust-unknown {
+  color: var(--warn);
+}
+
+.reasons li {
+  padding: 0.35rem 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.reasons li:first-child,
+.check:first-child {
+  border-block-start: 0;
+}
+
+.detail {
+  color: var(--muted);
+}
+
+.claims {
+  margin: 0;
+}
+
+.claims > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0;
+}
+
+.claims dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.claims dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.claims .claims {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 2px solid var(--border);
+}
+
+/* Collapsible technical detail under the claims; credentials are one compact card each. */
+.details {
+  margin-block-end: 1rem;
+}
+
+.details > summary {
+  cursor: pointer;
+  padding-block: 0.4rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.cred-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cred {
+  padding-block: 0.6rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.cred:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.cred-head {
+  margin: 0 0 0.25rem;
+}
+
+.app-footer {
+  padding: 0 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Wallet link: a button-styled anchor; full width and larger on phones, where it is the main action. */
+.open-wallet {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* Narrow screens: brand and language share the first row, tabs become a full-width pill control on
+   the second. The bar scrolls away with the page (three sticky rows would eat a phone screen), and
+   inputs are 16px so iOS does not zoom into them on focus. */
+@media (max-width: 48rem) {
+  .topbar {
+    position: static;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    inline-size: calc(100% - 2rem);
+    margin-block-start: 0.75rem;
+    padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .brand {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-block: 0.4rem;
+    white-space: normal;
+  }
+
+  .ls-select {
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    font-size: 1rem;
+  }
+
+  textarea,
+  input[type='text'] {
+    font-size: 1rem;
+  }
+
+  /* Bigger tap areas for radios and checkboxes (format choice, field list). */
+  label.inline {
+    padding-block: 0.4rem;
+  }
+
+  input[type='radio'],
+  input[type='checkbox'] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .open-wallet {
+    display: block;
+    padding-block: 0.8rem;
+    font-size: 1.05rem;
+  }
+
+  .tabs {
+    order: 3;
+    inline-size: 100%;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.05);
+  }
+
+  .tabs [role='tab'] {
+    flex: 1;
+    text-align: center;
+  }
+
+  .app > main {
+    padding-inline: 1rem;
+  }
+
+  .split-main,
+  .split-side {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .panel {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .app-footer {
+    padding-inline: 1rem;
+  }
+
+  /* The primary action is full width, the secondary ones stack under it. */
+  .row .button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 36rem) {
+  .claims > div {
+    grid-template-columns: 1fr;
+  }
+}

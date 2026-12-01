@@ -1,16 +1,24 @@
+# One Node process serves the built SPA and the /api BFF. No database, no volumes.
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+COPY server/package.json server/package-lock.json server/
+RUN npm ci && npm ci --prefix server
 COPY . .
-# Vite inlines VITE_* vars at build time, so the verifier URL must be passed here.
-ARG VITE_VERIFIER_URL
-ENV VITE_VERIFIER_URL=$VITE_VERIFIER_URL
-# Fail the build instead of shipping an image whose pages all error at runtime.
-RUN test -n "$VITE_VERIFIER_URL" || { echo "Build arg VITE_VERIFIER_URL is required" >&2; exit 1; }
-RUN npm run build -- --base=/presentation/
+# SPA -> /app/dist, BFF -> /app/server/dist
+RUN npm run build
 
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3600
+COPY server/package.json server/package-lock.json server/
+RUN npm ci --omit=dev --prefix server
+COPY --from=build /app/server/dist server/dist
+COPY --from=build /app/dist dist
+# Mount verifier.config.json / trusted-issuers.json and point VERIFIER_CONFIG_FILE /
+# TRUSTED_ISSUERS_FILE at them (paths are relative to /app, or absolute).
+USER node
+EXPOSE 3600
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:3600/api/health || exit 1
+CMD ["node", "server/dist/index.js"]
