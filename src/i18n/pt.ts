@@ -33,7 +33,6 @@ const pt: Dict = {
   'qr.resolving': 'Obtendo a credencial a partir do link do QR…',
   'qr.walletLink':
     'Este QR é um link de carteira (openid4vp://). Ele deve ser aberto por uma carteira e não pode ser verificado aqui. Para verificar o que uma carteira contém, use "Solicitar uma apresentação".',
-  'qr.pixelpass': 'Isto parece uma credencial compactada (PixelPass). Esse formato ainda não é suportado.',
   'qr.urlDisabled': 'Este QR contém um link, mas a busca de links não está habilitada neste verificador.',
 
   'present.preset': 'O que solicitar',
@@ -88,6 +87,7 @@ const pt: Dict = {
   'build.reason.UNKNOWN_FORMAT': 'Indisponível: este formato não é reconhecido.',
   'build.wholeCredential': 'Este formato não tem divulgação seletiva; a credencial inteira é solicitada.',
   'result.title': 'Resultado',
+  'result.verifyAnother': 'Verificar outra',
   'overall.VALID': 'Válida',
   'overall.INVALID': 'Não válida',
   'overall.INCOMPLETE': 'Incompleta',
@@ -110,6 +110,7 @@ const pt: Dict = {
   'state.OK': 'OK',
   'state.FAILED': 'Falhou',
   'state.NOT_CHECKED': 'Não verificado',
+  'state.NOT_APPLICABLE': 'Não se aplica',
 
   'trust.title': 'Confiança no emissor',
   'trust.trusted': 'Emissor confiável',

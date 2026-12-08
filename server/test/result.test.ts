@@ -12,6 +12,11 @@ const codes = (r: VerifyResult) => r.reasons.map((x) => x.code)
 
 const goodVc = () =>
   decodeCredential(jwt({ iss: 'did:web:issuer.example', nbf: secs(-3600), exp: secs(3600), vc: { credentialSubject: { name: 'Asha' } } }))!
+// Same credential, but it names a revocation status entry, so core is expected to report on it.
+const revocableVc = () =>
+  decodeCredential(
+    jwt({ iss: 'did:web:issuer.example', nbf: secs(-3600), exp: secs(3600), vc: { credentialStatus: { id: 'https://s.example/1#5' }, credentialSubject: { name: 'Asha' } } }),
+  )!
 const coreOk = { status: 'OK', checks: [{ revoked: 'OK', expired: 'OK', proof: 'OK' }] }
 
 describe('mapDirectVerify (JWT VC)', () => {
@@ -36,7 +41,7 @@ describe('mapDirectVerify (JWT VC)', () => {
 
   it('an untrusted issuer plus an unperformed required check stays INVALID, not UNTRUSTED', () => {
     const trusted = parseTrustedIssuers({ issuers: [{ id: 'did:web:someone-else.example' }] })
-    const r = mapDirectVerify({ status: 'OK', checks: [{ expired: 'OK', proof: 'OK' }] }, goodVc(), { ...opts, trusted })
+    const r = mapDirectVerify({ status: 'OK', checks: [{ expired: 'OK', proof: 'OK' }] }, revocableVc(), { ...opts, trusted })
     expect(r.checks.status).toBe('NOT_CHECKED')
     expect(r.trust.trusted).toBe(false)
     expect(r.overall).toBe('INVALID')
@@ -49,8 +54,15 @@ describe('mapDirectVerify (JWT VC)', () => {
     expect(r.overall).toBe('VALID')
   })
 
-  it('is INCOMPLETE, never VALID, when core does not report status', () => {
+  it('status is NOT_APPLICABLE, and the result still VALID, for a credential with no status entry', () => {
     const r = mapDirectVerify({ status: 'OK', checks: [{ expired: 'OK', proof: 'OK' }] }, goodVc(), opts)
+    expect(r.checks.status).toBe('NOT_APPLICABLE')
+    expect(r.overall).toBe('VALID')
+    expect(r.reasons).toEqual([])
+  })
+
+  it('is INCOMPLETE, never VALID, when a credential has a status entry core does not report on', () => {
+    const r = mapDirectVerify({ status: 'OK', checks: [{ expired: 'OK', proof: 'OK' }] }, revocableVc(), opts)
     expect(r.checks.status).toBe('NOT_CHECKED')
     expect(r.overall).toBe('INCOMPLETE')
     expect(codes(r)).toContain('STATUS_NOT_CHECKED')

@@ -1,7 +1,8 @@
 // Shared result contract between the BFF and the SPA. Types only (the SPA imports this file
 // with `import type`), so keep it free of Node and DOM APIs.
 
-export type CheckState = 'OK' | 'FAILED' | 'NOT_CHECKED'
+// NOT_APPLICABLE: nothing to check (a credential with no credentialStatus entry has no revocation status).
+export type CheckState = 'OK' | 'FAILED' | 'NOT_CHECKED' | 'NOT_APPLICABLE'
 export type CheckName = 'signature' | 'issuerKey' | 'validity' | 'status' | 'holderBinding'
 export type Checks = Record<CheckName, CheckState>
 

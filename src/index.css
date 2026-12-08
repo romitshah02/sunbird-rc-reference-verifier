@@ -719,7 +719,8 @@ fieldset.source-choice {
   color: var(--fail);
 }
 
-.check-not_checked .check-state {
+.check-not_checked .check-state,
+.check-not_applicable .check-state {
   color: var(--warn);
 }
 
@@ -916,4 +917,16 @@ fieldset.source-choice {
   .claims > div {
     grid-template-columns: 1fr;
   }
+}
+
+/* The finished result, on its own page. */
+.result-page {
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.result-page > .result {
+  inline-size: 100%;
 }

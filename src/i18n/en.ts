@@ -31,7 +31,6 @@ const en = {
   'qr.resolving': 'Fetching the credential from the QR link…',
   'qr.walletLink':
     'This QR is a wallet link (openid4vp://). It is meant to be opened by a wallet and cannot be verified here. To check what a wallet holds, use "Request a presentation".',
-  'qr.pixelpass': 'This looks like a compressed (PixelPass) credential. That format is not supported yet.',
   'qr.urlDisabled': 'This QR contains a link, but fetching links is not enabled on this verifier.',
 
   'present.preset': 'What to request',
@@ -86,6 +85,7 @@ const en = {
   'build.reason.UNKNOWN_FORMAT': 'Not available: this format is not recognized.',
   'build.wholeCredential': 'This format has no selective disclosure; the whole credential is requested.',
   'result.title': 'Result',
+  'result.verifyAnother': 'Verify another',
   'overall.VALID': 'Valid',
   'overall.INVALID': 'Not valid',
   'overall.INCOMPLETE': 'Incomplete',
@@ -108,6 +108,7 @@ const en = {
   'state.OK': 'OK',
   'state.FAILED': 'Failed',
   'state.NOT_CHECKED': 'Not checked',
+  'state.NOT_APPLICABLE': 'Not applicable',
 
   'trust.title': 'Issuer trust',
   'trust.trusted': 'Trusted issuer',

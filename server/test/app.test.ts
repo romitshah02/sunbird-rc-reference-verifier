@@ -81,6 +81,20 @@ describe('/api/presentations', () => {
     expect((await post({ REQUEST_TTL_SECONDS: '120' })).expiresIn).toBe(120)
   })
 
+  it('swaps a link too long for a QR code for a request_uri link, and leaves a short one alone', async () => {
+    const long = `openid4vp://authorize?client_id=did%3Aweb%3Av.example&request=${'e'.repeat(3000)}`
+    const uri = 'https://core.example/vp/request-object/abcdefgh-1'
+    const post = async (qr_data: string) => {
+      stubFetch(() => ({ json: { transaction_id: 'abcdefgh-1', qr_data, request_uri: uri } }))
+      const app = await buildApp(loadConfig(env, io))
+      const res = await app.inject({ method: 'POST', url: '/api/presentations', payload: { presetId: loadConfig(env, io).presets[0].id } })
+      await app.close()
+      return res.json().link
+    }
+    expect(await post(long)).toBe(`openid4vp://authorize?client_id=did%3Aweb%3Av.example&request_uri=${encodeURIComponent(uri)}`)
+    expect(await post('openid4vp://x?client_id=a')).toBe('openid4vp://x?client_id=a')
+  })
+
   it('custom requests: off by default, one of the two when on', async () => {
     const calls = stubFetch(() => ({ json: { transaction_id: 'abcdefgh-1', qr_data: 'openid4vp://x' } }))
     const pex = { input_descriptors: [{ id: 'd' }] }

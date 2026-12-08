@@ -6,10 +6,9 @@ import { cameraSupported, createDetector, decodeImage } from './qrScan'
 import StatusRegion from './StatusRegion'
 import { useAsyncResult } from './useAsyncResult'
 
-type Notice = 'walletLink' | 'pixelpass' | 'urlDisabled' | 'notFound' | 'cameraError'
+type Notice = 'walletLink' | 'urlDisabled' | 'notFound' | 'cameraError'
 const NOTICE_KEY = {
   walletLink: 'qr.walletLink',
-  pixelpass: 'qr.pixelpass',
   urlDisabled: 'qr.urlDisabled',
   notFound: 'qr.notFound',
   cameraError: 'qr.cameraError',
@@ -52,7 +51,6 @@ export default function QrTab({ qrUrlEnabled }: { qrUrlEnabled: boolean }) {
         }
       })
     }
-    if (payload.pixelpass) setNotice('pixelpass')
     void run((signal) => verifyCredential(payload.text, signal))
   }
 

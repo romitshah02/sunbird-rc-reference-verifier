@@ -3,7 +3,7 @@ import { CHECK_NAMES } from '../server/src/types'
 import { useI18n } from './i18n/i18n'
 
 // Symbols repeat the state in text, so the result never relies on colour alone.
-const STATE_SYMBOL: Record<CheckState, string> = { OK: '✓', FAILED: '✗', NOT_CHECKED: '–' }
+const STATE_SYMBOL: Record<CheckState, string> = { OK: '✓', FAILED: '✗', NOT_CHECKED: '–', NOT_APPLICABLE: '–' }
 const OVERALL_SYMBOL = { VALID: '✓', UNTRUSTED: '?', INVALID: '✗', INCOMPLETE: '!' } as const
 
 function Value({ value }: { value: unknown }) {
@@ -42,6 +42,15 @@ export default function ResultPanel({ result, presentation = false }: { result: 
   const { overall, checks, trust, reasons, claims, credentials } = result
 
   const trustKey = trust.trusted === true ? 'trusted' : trust.trusted === false ? 'untrusted' : 'unknown'
+  // A failed or incomplete result says why in the verdict itself ("The credential has expired.").
+  // Otherwise (VALID, UNTRUSTED) the reasons, if any, stay in their own card below.
+  const reasonsInVerdict = (overall === 'INVALID' || overall === 'INCOMPLETE') && reasons.length > 0
+  const reasonItems = reasons.map((r, i) => (
+    <li key={`${r.code}-${i}`}>
+      {reasonText(r)}
+      {r.detail && r.code !== 'CHECK_NOT_CHECKED' && <code className="detail"> {r.detail}</code>}
+    </li>
+  ))
   const hasClaims = !!claims && Object.keys(claims).length > 0
 
   return (
@@ -56,7 +65,11 @@ export default function ResultPanel({ result, presentation = false }: { result: 
         </span>
         <div>
           <p className="verdict-title">{t(`overall.${overall}`)}</p>
-          <p className="verdict-note">{t(`overall.${overall}.note`)}</p>
+          {reasonsInVerdict ? (
+            <ul className="reasons verdict-note">{reasonItems}</ul>
+          ) : (
+            <p className="verdict-note">{t(`overall.${overall}.note`)}</p>
+          )}
         </div>
       </div>
 
@@ -67,17 +80,10 @@ export default function ResultPanel({ result, presentation = false }: { result: 
         </section>
       )}
 
-      {reasons.length > 0 && (
+      {reasons.length > 0 && !reasonsInVerdict && (
         <section className="card" aria-labelledby="reasons-title">
           <h3 id="reasons-title">{t('reasons.title')}</h3>
-          <ul className="reasons">
-            {reasons.map((r, i) => (
-              <li key={`${r.code}-${i}`}>
-                {reasonText(r)}
-                {r.detail && r.code !== 'CHECK_NOT_CHECKED' && <code className="detail"> {r.detail}</code>}
-              </li>
-            ))}
-          </ul>
+          <ul className="reasons">{reasonItems}</ul>
         </section>
       )}
 

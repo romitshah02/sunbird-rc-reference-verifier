@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { decodeCredential } from '../src/credential.js'
 import { disclosure, jwt } from './helpers.js'
@@ -38,5 +39,25 @@ describe('decodeCredential', () => {
     expect(decodeCredential('a.b')).toBeNull()
     expect(decodeCredential({ type: ['VerifiablePresentation'] })).toBeNull()
     expect(decodeCredential(42)).toBeNull()
+  })
+
+  it('unpacks a PixelPass (zlib + base45) credential', () => {
+    const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'
+    const b45 = (b: Buffer) => {
+      let out = ''
+      for (let i = 0; i < b.length; i += 2) {
+        const n = i + 1 < b.length ? b[i] * 256 + b[i + 1] : b[i]
+        out += B45[n % 45] + B45[Math.floor(n / 45) % 45] + (i + 1 < b.length ? B45[Math.floor(n / 2025)] : '')
+      }
+      return out
+    }
+    const vc = { type: ['VerifiableCredential', 'Pass'], issuer: 'did:web:i.example', issuanceDate: '2026-01-01T00:00:00Z', credentialSubject: { id: 'x', name: 'Asha Rao' }, proof: {} }
+    for (const v of [vc, jwt({ iss: 'did:web:i.example', vc: { credentialSubject: { name: 'A' } } })]) {
+      const text = typeof v === 'string' ? v : JSON.stringify(v)
+      const d = decodeCredential(b45(deflateSync(Buffer.from(text))))
+      expect(d).toMatchObject({ issuer: 'did:web:i.example' })
+    }
+    expect(decodeCredential(b45(deflateSync(Buffer.from('not a credential, just some text to compress')))) ).toBeNull()
+    expect(decodeCredential('A'.repeat(60))).toBeNull()
   })
 })

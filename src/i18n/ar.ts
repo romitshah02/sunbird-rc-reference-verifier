@@ -34,7 +34,6 @@ const ar: Dict = {
   'qr.resolving': 'جارٍ جلب الوثيقة من رابط QR…',
   'qr.walletLink':
     'هذا الرمز رابط محفظة (openid4vp://). هو مخصص لتفتحه المحفظة ولا يمكن التحقق منه هنا. للتحقق مما تحمله المحفظة، استخدم "طلب عرض وثيقة".',
-  'qr.pixelpass': 'يبدو أن هذه وثيقة مضغوطة (PixelPass). هذه الصيغة غير مدعومة بعد.',
   'qr.urlDisabled': 'يحتوي هذا الرمز على رابط، لكن جلب الروابط غير مفعّل في أداة التحقق هذه.',
 
   'present.preset': 'ما المطلوب',
@@ -89,6 +88,7 @@ const ar: Dict = {
   'build.reason.UNKNOWN_FORMAT': 'غير متاح: هذه الصيغة غير معروفة.',
   'build.wholeCredential': 'لا تدعم هذه الصيغة الكشف الانتقائي؛ يتم طلب الاعتماد بالكامل.',
   'result.title': 'النتيجة',
+  'result.verifyAnother': 'التحقق من أخرى',
   'overall.VALID': 'صالحة',
   'overall.INVALID': 'غير صالحة',
   'overall.INCOMPLETE': 'غير مكتملة',
@@ -111,6 +111,7 @@ const ar: Dict = {
   'state.OK': 'ناجح',
   'state.FAILED': 'فشل',
   'state.NOT_CHECKED': 'لم يُفحص',
+  'state.NOT_APPLICABLE': 'لا ينطبق',
 
   'trust.title': 'موثوقية الجهة المُصدِرة',
   'trust.trusted': 'جهة موثوقة',

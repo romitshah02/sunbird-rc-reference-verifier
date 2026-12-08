@@ -78,7 +78,7 @@ export function assemble(ev: Evidence): VerifyResult {
   if (ev.trust.trusted === false && !has('ISSUER_UNTRUSTED')) reasons.push({ code: 'ISSUER_UNTRUSTED' })
 
   const failed = (Object.values(ev.checks) as CheckState[]).includes('FAILED')
-  const incomplete = blanket || ev.required.some((n) => ev.checks[n] !== 'OK')
+  const incomplete = blanket || ev.required.some((n) => ev.checks[n] !== 'OK' && ev.checks[n] !== 'NOT_APPLICABLE')
   const untrusted = ev.trust.trusted === false
   const invalid = failed || has('CLAIMS_NOT_SATISFIED')
   // An untrusted issuer on an otherwise complete, passing result is UNTRUSTED (authentic, not
@@ -173,9 +173,11 @@ export function mapDirectVerify(core: unknown, decoded: DecodedCredential, opts:
     )
   }
 
-  // Status: only what core reports. Anything else stays NOT_CHECKED.
+  // Status: only what core reports. A credential with no status entry has nothing to revoke, so it
+  // is NOT_APPLICABLE; one that has an entry core did not report on stays NOT_CHECKED.
   if (first.revoked === 'OK') checks.status = 'OK'
   else if (first.revoked === 'NOK') failWithDetail('REVOKED')
+  else if (!decoded.hasStatus) checks.status = 'NOT_APPLICABLE'
 
   // Validity: the BFF reads the dates itself (core reports expiry and, now, not-before from the
   // outer JWT as well); a failure from either side fails the check.

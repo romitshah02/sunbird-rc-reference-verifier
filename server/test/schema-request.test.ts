@@ -239,13 +239,15 @@ describe('buildPresentationDefinition', () => {
     ])
   })
 
-  it('whole-credential formats: asks for every schema property, optional ones marked optional, both VC and VC-JWT paths', () => {
+  it('whole-credential formats: asks for every schema property, optional ones marked optional, both VC and VC-JWT paths (ldp_vc: VC only)', () => {
     const d = descriptor(buildPresentationDefinition(def(), 'ldp_vc', []))
     // Inji needs ldp_vc's proof_type list in the descriptor's format.
     expect(d.format).toEqual({ ldp_vc: { proof_type: expect.arrayContaining(['Ed25519Signature2020']) } })
     const fields = d.constraints.fields as { path: string[]; optional?: boolean }[]
     expect(fields.map((f) => f.path[0])).toEqual(def().fields.map((f) => `$.credentialSubject['${f.name}']`))
-    expect(fields[0].path).toEqual(["$.credentialSubject['name']", "$.vc.credentialSubject['name']"])
+    expect(fields[0].path).toEqual(["$.credentialSubject['name']"])
+    const jwtFields = descriptor(buildPresentationDefinition(def(), 'jwt_vc_json', [])).constraints.fields as { path: string[] }[]
+    expect(jwtFields[0].path).toEqual(["$.credentialSubject['name']", "$.vc.credentialSubject['name']"])
     for (const [i, f] of def().fields.entries()) expect(fields[i].optional).toBe(f.required ? undefined : true)
   })
 

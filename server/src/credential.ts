@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib'
 import { normalizeIssuer } from './trust.js'
 
 // Local, unverified decoding of a credential. Used only to read the issuer, dates and a claim
@@ -14,6 +15,8 @@ export interface DecodedCredential {
   claims: Record<string, unknown>
   // SD-JWT only: a key-binding JWT is attached after the last "~".
   hasKeyBinding: boolean
+  // The credential carries a revocation status entry (`credentialStatus`, or `status` in an SD-JWT).
+  hasStatus: boolean
   // What to send to credentials-service as `verifiableCredential`.
   payload: string | Record<string, unknown>
 }
@@ -62,6 +65,7 @@ function decodeSdJwt(text: string): DecodedCredential | null {
     notAfter: [payload.exp],
     claims,
     hasKeyBinding,
+    hasStatus: payload.status !== undefined,
     payload: text,
   }
 }
@@ -81,6 +85,7 @@ function decodeJwtVc(text: string): DecodedCredential | null {
     notAfter: [payload.exp, vc.validUntil, vc.expirationDate],
     claims: { ...subject },
     hasKeyBinding: false,
+    hasStatus: [vc.credentialStatus, payload.credentialStatus, payload.status].some((x) => x !== undefined),
     payload: text,
   }
 }
@@ -96,12 +101,33 @@ function decodeJsonLd(vc: Obj): DecodedCredential | null {
     notAfter: [vc.validUntil, vc.expirationDate],
     claims: isObj(vc.credentialSubject) ? { ...vc.credentialSubject } : {},
     hasKeyBinding: false,
+    hasStatus: vc.credentialStatus !== undefined,
     payload: vc,
   }
 }
 
-// null = format not supported (mdoc, pixelpass-compressed data, plain text, a VP, ...).
-export function decodeCredential(input: unknown): DecodedCredential | null {
+const B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'
+// PixelPass (used by Inji) = zlib deflate, then base45 (RFC 9285). Capped so a small QR cannot expand to a huge string.
+const PIXELPASS_MAX_BYTES = 1_000_000
+
+function pixelPassText(text: string): string | null {
+  if (text.length < 40 || [...text].some((c) => !B45.includes(c))) return null
+  const bytes: number[] = []
+  for (let i = 0; i < text.length; i += 3) {
+    const [c, d, e] = [B45.indexOf(text[i]), B45.indexOf(text[i + 1] ?? ''), text[i + 2] === undefined ? -1 : B45.indexOf(text[i + 2])]
+    if (d < 0) return null
+    const n = c + d * 45 + (e < 0 ? 0 : e * 45 * 45)
+    if (e < 0 ? i + 2 !== text.length || n > 255 : n > 65535) return null
+    bytes.push(...(e < 0 ? [n] : [n >> 8, n & 255]))
+  }
+  try {
+    return inflateSync(Buffer.from(bytes), { maxOutputLength: PIXELPASS_MAX_BYTES }).toString('utf8')
+  } catch {
+    return null
+  }
+}
+
+function decodePlain(input: unknown): DecodedCredential | null {
   if (isObj(input)) return decodeJsonLd(input)
   if (typeof input !== 'string') return null
   const text = input.trim()
@@ -115,4 +141,13 @@ export function decodeCredential(input: unknown): DecodedCredential | null {
   }
   if (!/^[A-Za-z0-9_\-.~]+$/.test(text)) return null
   return text.includes('~') ? decodeSdJwt(text) : decodeJwtVc(text)
+}
+
+// null = format not supported (mdoc, plain text, a VP, ...). A PixelPass-compressed credential is
+// unwrapped once and then decoded like any other.
+export function decodeCredential(input: unknown): DecodedCredential | null {
+  const decoded = decodePlain(input)
+  if (decoded || typeof input !== 'string') return decoded
+  const inner = pixelPassText(input.trim())
+  return inner === null ? null : decodePlain(inner)
 }

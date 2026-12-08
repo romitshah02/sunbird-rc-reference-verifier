@@ -36,6 +36,20 @@ const SCHEMA_STATUS: Record<SchemaErrorCode, number> = {
 // A transaction id is a UUID from oid4vc-service; reject anything else before it goes in a URL.
 const TXN_ID = /^[A-Za-z0-9-]{8,64}$/
 
+// One QR code holds at most 2331 bytes (level M). A request with many fields (PEX lists every one)
+// is longer, so such a link is swapped for one that points at the request object core serves at
+// request_uri. Short links are left as core made them.
+const QR_MAX_BYTES = 2331
+function shortLink(link: string, requestUri: unknown): string {
+  if (Buffer.byteLength(link) <= QR_MAX_BYTES || typeof requestUri !== 'string') return link
+  try {
+    const clientId = new URL(link).searchParams.get('client_id')
+    return clientId ? `openid4vp://authorize?${new URLSearchParams({ client_id: clientId, request_uri: requestUri })}` : link
+  } catch {
+    return link
+  }
+}
+
 export async function buildApp(cfg: Config): Promise<FastifyInstance> {
   // Request logging is done below with method, route, status and duration only. Fastify's own
   // request/response logging is off so no URL, header or body ever reaches the logs.
@@ -185,7 +199,7 @@ export async function buildApp(cfg: Config): Promise<FastifyInstance> {
       if (res.status < 200 || res.status >= 300 || typeof up.transaction_id !== 'string' || typeof up.qr_data !== 'string') {
         return reply.code(502).send({ error: 'UPSTREAM_ERROR' })
       }
-      return { transactionId: up.transaction_id, link: up.qr_data, expiresIn: cfg.requestTtlSeconds }
+      return { transactionId: up.transaction_id, link: shortLink(up.qr_data, up.request_uri), expiresIn: cfg.requestTtlSeconds }
     } catch (e) {
       if (e instanceof UpstreamError) return reply.code(502).send({ error: 'UPSTREAM_ERROR' })
       throw e

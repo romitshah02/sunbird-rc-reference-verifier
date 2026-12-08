@@ -189,14 +189,15 @@ const bracket = (name: string) => `['${name}']`
  * The Presentation Exchange definition for the same choices. PE cannot match on a credential type,
  * so a credential is pinned by what it holds: SD-JWT by `$.vct` (a `pattern` filter, which wallets such as Inji require) and the chosen claims; a
  * whole-credential format by every schema property (the wallet's consent screen lists them), the
- * non-required ones marked `optional`. Both the W3C VC and the VC-JWT path shapes are given.
+ * non-required ones marked `optional`. Both the W3C VC and the VC-JWT path shapes are given, except for ldp_vc, which has only the first.
  * The descriptor's `format` carries the stack's proof types / algs (DEFAULT_VP_FORMATS): Inji
  * reads `format.ldp_vc.proof_type` and `format['vc+sd-jwt']['sd-jwt_alg_values']` and fails
  * or finds no match without them.
  */
 export function buildPresentationDefinition(def: SchemaDef, format: unknown, fields: unknown): PresentationDefinition {
   const p = plan(def, format, fields)
-  const subject = (name: string) => [`$.credentialSubject${bracket(name)}`, `$.vc.credentialSubject${bracket(name)}`]
+  // ldp_vc has no `vc` wrapper, so its twin path would only lengthen the wallet link (and the QR code).
+  const subject = (name: string) => [`$.credentialSubject${bracket(name)}`, ...(p.format === 'ldp_vc' ? [] : [`$.vc.credentialSubject${bracket(name)}`])]
   const constraints = p.whole
     ? def.fields.map((f) => ({ path: subject(f.name), ...(f.required ? {} : { optional: true }) }))
     : [{ path: ['$.vct'], filter: { type: 'string', pattern: exactly(p.vct!) } }, ...p.wanted.map((f) => ({ path: [`$${bracket(f.name)}`] }))]

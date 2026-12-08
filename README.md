@@ -24,7 +24,7 @@ What a QR is allowed to hold:
 - **A credential** (VC, JWT, SD-JWT): verified directly.
 - **An `https` link**: fetched by the BFF through the SSRF guard (see Security), then verified. Off unless `QR_URL_ALLOWLIST` is set.
 - **An `openid4vp://` link**: explained as a wallet link. It is meant to be opened by a wallet and cannot be verified here.
-- **A PixelPass-compressed credential**: not supported (no decompression library is bundled). The result says `UNSUPPORTED_FORMAT`.
+- **A PixelPass-compressed credential** (base45 + zlib, as Inji shows): unpacked on the server (Node's built-in zlib, output capped at 1 MB) and verified like any other JSON-LD, JWT or SD-JWT credential. PixelPass-packed mdoc (CBOR) still says `UNSUPPORTED_FORMAT`.
 
 ## Result
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useI18n } from './i18n/i18n'
-import ResultPanel from './ResultPanel'
+import { useShowResult } from './resultPage'
 import type { VpState } from './useVpFlow'
 
 // Only a wallet link is made tappable; anything else from upstream is shown as text only.
@@ -42,6 +42,7 @@ function Countdown({ left }: { left: number }) {
 // polite live region so a screen reader announces each change.
 export default function VpFlowView({ state, reset }: { state: VpState; reset: () => void }) {
   const { t, errorText, reasonText } = useI18n()
+  useShowResult(state.status === 'done' ? state.result : undefined, true)
   const urlRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const left = useSecondsLeft(state.status === 'ready' ? state.expiresAt : undefined)
@@ -187,7 +188,6 @@ export default function VpFlowView({ state, reset }: { state: VpState; reset: ()
           )}
         </div>
       )}
-      {state.status === 'done' && <ResultPanel result={state.result} presentation />}
     </div>
   )
 }

@@ -33,7 +33,6 @@ const fr: Dict = {
   'qr.resolving': 'Récupération de l’attestation depuis le lien du QR…',
   'qr.walletLink':
     'Ce QR est un lien de portefeuille (openid4vp://). Il est destiné à être ouvert par un portefeuille et ne peut pas être vérifié ici. Pour contrôler ce que contient un portefeuille, utilisez « Demander une présentation ».',
-  'qr.pixelpass': 'Cela ressemble à une attestation compressée (PixelPass). Ce format n’est pas encore pris en charge.',
   'qr.urlDisabled': 'Ce QR contient un lien, mais la récupération de liens n’est pas activée sur ce vérificateur.',
 
   'present.preset': 'Ce qu’il faut demander',
@@ -88,6 +87,7 @@ const fr: Dict = {
   'build.reason.UNKNOWN_FORMAT': 'Indisponible : ce format n’est pas reconnu.',
   'build.wholeCredential': 'Ce format n’offre pas de divulgation sélective ; l’attestation entière est demandée.',
   'result.title': 'Résultat',
+  'result.verifyAnother': 'Vérifier une autre',
   'overall.VALID': 'Valide',
   'overall.INVALID': 'Non valide',
   'overall.INCOMPLETE': 'Incomplet',
@@ -110,6 +110,7 @@ const fr: Dict = {
   'state.OK': 'OK',
   'state.FAILED': 'Échec',
   'state.NOT_CHECKED': 'Non vérifié',
+  'state.NOT_APPLICABLE': 'Sans objet',
 
   'trust.title': 'Confiance dans l’émetteur',
   'trust.trusted': 'Émetteur de confiance',
