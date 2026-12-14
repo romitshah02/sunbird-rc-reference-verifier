@@ -1,43 +1,48 @@
-import { useEffect, useState } from 'react'
-import { awaitClaims, requestQr, VpError, type Claims, type FlowError } from './vpRequest'
+import { useCallback, useEffect, useState } from 'react'
+import type { Reason, VerifyResult } from '../server/src/types'
+import { isAbort, toFlowError, type FlowError } from './errors'
+import { awaitResult, requestQr, type PresentationRequest } from './vpRequest'
 
 export type VpState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error'; error: FlowError }
-  | { status: 'ready'; link: string }
-  | { status: 'verified'; claims: Claims }
+  | { status: 'ready'; link: string; expiresAt?: number }
+  | { status: 'done'; result: VerifyResult }
+  // The wallet shared nothing / the request expired before it answered; reasons carry the code.
+  | { status: 'declined' | 'expired'; reasons: Reason[] }
 
 /**
- * The request/poll state machine shared by every relying-party page: ask the verifier for a
- * QR, wait for the wallet to respond, surface the claims once verified. Extracted out of
- * VpPage so a page can use its own layout (see TransportPortal) without re-implementing this.
+ * The request/poll state machine: ask the BFF for a QR, wait for the wallet to respond, surface
+ * the result once. start() begins (or restarts) a request, reset() cancels and goes back to idle.
  */
-export function useVpFlow(body: unknown) {
+export function useVpFlow() {
   const [state, setState] = useState<VpState>({ status: 'idle' })
-  // 0 = nothing requested yet; every click on Request / Retry / Scan again bumps it.
-  const [attempt, setAttempt] = useState(0)
+  // The request being run; n changes on every start() so a retry re-runs the effect.
+  const [job, setJob] = useState<{ request: PresentationRequest; n: number } | null>(null)
 
   useEffect(() => {
-    if (attempt === 0) return
+    if (!job) return
     const ctrl = new AbortController()
-    setState({ status: 'loading' })
     ;(async () => {
-      const { link, transactionId } = await requestQr(body, ctrl.signal)
-      setState({ status: 'ready', link })
-      const claims = await awaitClaims(transactionId, ctrl.signal)
-      setState({ status: 'verified', claims })
+      const { link, transactionId, expiresIn } = await requestQr(job.request, ctrl.signal)
+      setState({ status: 'ready', link, expiresAt: expiresIn ? Date.now() + expiresIn * 1000 : undefined })
+      const answer = await awaitResult(transactionId, ctrl.signal)
+      setState(answer.state === 'done' ? { status: 'done', result: answer } : { status: answer.state, reasons: answer.reasons })
     })().catch((err: unknown) => {
-      if (err instanceof DOMException && err.name === 'AbortError') return
-      const error: FlowError =
-        err instanceof VpError
-          ? { code: err.code, params: err.params }
-          : { code: 'unknown', params: { message: err instanceof Error ? err.message : String(err) } }
-      setState({ status: 'error', error })
+      if (isAbort(err)) return
+      setState({ status: 'error', error: toFlowError(err) })
     })
     return () => ctrl.abort()
-  }, [body, attempt])
+  }, [job])
 
-  const retry = () => setAttempt((n) => n + 1)
-  return { state, retry }
+  const start = useCallback((request: PresentationRequest) => {
+    setState({ status: 'loading' })
+    setJob((j) => ({ request, n: (j?.n ?? 0) + 1 }))
+  }, [])
+  const reset = useCallback(() => {
+    setJob(null)
+    setState({ status: 'idle' })
+  }, [])
+  return { state, start, reset }
 }

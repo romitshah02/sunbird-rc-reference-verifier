@@ -1,0 +1,6 @@
+{
+  "issuers": [
+    { "id": "did:web:issuer.example.org", "name": "Example University" },
+    { "id": "did:web:sdjwt-only.example.org", "name": "SD-JWT-only issuer", "formats": ["dc+sd-jwt"] }
+  ]
+}

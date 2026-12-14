@@ -1,0 +1,104 @@
+{
+  "clientName": "Sunbird RC Reference Verifier",
+  "languages": [
+    "en",
+    "pt",
+    "fr",
+    "es",
+    "ar"
+  ],
+  "presets": [
+    {
+      "id": "any-sd-jwt",
+      "label": "Any SD-JWT credential",
+      "description": "Asks the wallet for any dc+sd-jwt credential it holds. Some wallets need a vct_values entry; add one for a specific credential type.",
+      "dcql": {
+        "credentials": [
+          {
+            "id": "any",
+            "format": "dc+sd-jwt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "student-enrolment",
+      "label": "Student Enrolment",
+      "description": "Programme, course, enrolment date and status from a Student Enrolment credential.",
+      "dcql": {
+        "credentials": [
+          {
+            "id": "student_enrolment",
+            "format": "dc+sd-jwt",
+            "meta": {
+              "vct_values": [
+                "https://sandbox-rc.sunbird.org/dps/vct/student-enrolment"
+              ]
+            },
+            "claims": [
+              {
+                "path": [
+                  "program"
+                ]
+              },
+              {
+                "path": [
+                  "courseName"
+                ]
+              },
+              {
+                "path": [
+                  "enrollmentDate"
+                ]
+              },
+              {
+                "path": [
+                  "enrollmentStatus"
+                ]
+              },
+              {
+                "path": [
+                  "completionStatus"
+                ]
+              },
+              {
+                "path": [
+                  "percentage"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "any-credential-pex",
+      "label": "Any credential (Presentation Exchange)",
+      "description": "Presentation Exchange example: asks the wallet for any credential, with a path to the credential subject. Use for wallets (for example Inji) that answer a presentation_definition instead of a DCQL query.",
+      "presentationDefinition": {
+        "id": "any-credential",
+        "input_descriptors": [
+          {
+            "id": "any-credential",
+            "name": "Any credential",
+            "purpose": "Verify a credential held in the wallet.",
+            "format": {
+              "ldp_vc": { "proof_type": ["Ed25519Signature2020", "Ed25519Signature2018"] },
+              "vc+sd-jwt": { "sd-jwt_alg_values": ["EdDSA", "ES256"], "kb-jwt_alg_values": ["EdDSA", "ES256"] }
+            },
+            "constraints": {
+              "fields": [
+                {
+                  "path": [
+                    "$.vc.credentialSubject",
+                    "$.credentialSubject"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

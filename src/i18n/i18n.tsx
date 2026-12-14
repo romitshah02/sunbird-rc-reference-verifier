@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { Reason } from '../processing/types'
-import type { FlowError } from '../vpRequest'
+import { CHECK_NAMES, type CheckName, type Reason } from '../../server/src/types'
+import type { FlowError } from '../errors'
 import en, { type Dict, type Key } from './en'
 import pt from './pt'
 import fr from './fr'
@@ -20,6 +20,7 @@ export type Lang = (typeof LANGS)[number]['code']
 
 const DICTS: Record<Lang, Dict> = { en, pt, fr, es, ar }
 const RTL_LANGS: ReadonlySet<Lang> = new Set<Lang>(['ar'])
+// The language choice is the only thing the app keeps in the browser. Results are never stored.
 const STORAGE_KEY = 'lang'
 
 type Params = Record<string, string | number | undefined>
@@ -28,12 +29,14 @@ interface I18n {
   lang: Lang
   setLang: (lang: Lang) => void
   t: (key: Key, params?: Params) => string
-  // Text for a verdict reason / flow error (language-free data from processing/ and vpRequest).
+  // Text for a verification reason / flow error (language-free data from the BFF and errors.ts).
   reasonText: (reason: Reason) => string
   errorText: (error: FlowError) => string
 }
 
 const I18nContext = createContext<I18n | null>(null)
+
+const isCheck = (name: string | undefined): name is CheckName => CHECK_NAMES.some((c) => c === name)
 
 function initialLang(): Lang {
   try {
@@ -66,10 +69,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       lang,
       setLang,
       t,
-      reasonText: ({ code, params }) => {
-        const { fields, ...rest } = params ?? {}
-        return t(`reason.${code}`, { ...rest, fields: fields?.map((f) => t(`claim.${f}`)).join(lang === 'ar' ? '، ' : ', ') })
-      },
+      reasonText: ({ code, detail }) =>
+        code === 'CHECK_NOT_CHECKED'
+          ? t('reason.CHECK_NOT_CHECKED', { check: isCheck(detail) ? t(`check.${detail}`) : (detail ?? '') })
+          : t(`reason.${code}`),
       errorText: ({ code, params }) => t(`error.${code}`, params),
     }
   }, [lang])

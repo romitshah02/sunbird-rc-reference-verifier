@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
 
 # Editor directories and files
 .vscode/*
@@ -23,4 +24,7 @@ dist-ssr
 *.sln
 *.sw?
 
+# Local config: secrets and deployment-specific files. Only the *.example.* files are tracked.
 .env
+verifier.config.json
+trusted-issuers.json

@@ -1,4 +1,8 @@
 node_modules
+server/node_modules
 dist
+server/dist
 .env
 .git
+verifier.config.json
+trusted-issuers.json

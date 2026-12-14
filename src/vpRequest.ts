@@ -1,68 +1,40 @@
-// Response field holding the openid4vp:// deep link the wallet scans.
-export const LINK_FIELD = 'qr_data'
+import type { PresentationResponse, SchemaRequest } from '../server/src/types'
+import { call } from './api'
+import { AppError, errorFromApi } from './errors'
 
 const POLL_MS = 2000
 const TIMEOUT_MS = 5 * 60 * 1000
 
-export type Claims = Record<string, Record<string, unknown>>
+// What to ask the wallet for: one of the configured presets, or (when the verifier allows it)
+// a custom DCQL query or Presentation Exchange definition, or a schema and the fields picked from
+// it (the BFF re-fetches the schema and builds the query). The BFF holds the verifier URL and
+// credentials, not the browser.
+export type PresentationRequest =
+  | { presetId: string }
+  | { dcql: unknown }
+  | { presentationDefinition: unknown }
+  | { schemaRequest: SchemaRequest }
 
-// Failures carry a code + params instead of English text; the UI translates (error.<code> keys).
-export type VpErrorCode =
-  | 'noEnv'
-  | 'http'
-  | 'noLink'
-  | 'noTransactionId'
-  | 'noCard'
-  | 'verifierFailed'
-  | 'statusHttp'
-  | 'timeout'
-export type ErrorParams = Record<string, string | number>
-
-// What the flow state stores. 'unknown' is anything that is not a VpError (e.g. a network
-// failure); its params.message is the raw text.
-export interface FlowError {
-  code: VpErrorCode | 'unknown'
-  params?: ErrorParams
-}
-
-export class VpError extends Error {
-  code: VpErrorCode
-  params?: ErrorParams
-  constructor(code: VpErrorCode, params?: ErrorParams) {
-    super(code)
-    this.code = code
-    this.params = params
-  }
-}
-
-function verifierUrl(): string {
-  const url = import.meta.env.VITE_VERIFIER_URL
-  if (!url) throw new VpError('noEnv')
-  return url
-}
+// A final answer from the BFF: a result, or the wallet declined, or the request expired.
+export type FinalAnswer = Exclude<PresentationResponse, { state: 'pending' }>
 
 export async function requestQr(
-  body: unknown,
+  request: PresentationRequest,
   signal: AbortSignal,
-): Promise<{ link: string; transactionId: string }> {
-  const res = await fetch(verifierUrl(), {
+): Promise<{ link: string; transactionId: string; expiresIn?: number }> {
+  const { res, body } = await call('/api/presentations', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
     signal,
   })
-  if (!res.ok) throw new VpError('http', { status: res.status, statusText: res.statusText })
+  if (!res.ok) throw errorFromApi(res.status, body)
 
-  const data = await res.json()
-  const link = data?.[LINK_FIELD]
-  if (typeof link !== 'string' || !link) {
-    throw new VpError('noLink', { field: LINK_FIELD })
-  }
-  const transactionId = data?.transaction_id
-  if (typeof transactionId !== 'string' || !transactionId) {
-    throw new VpError('noTransactionId')
-  }
-  return { link, transactionId }
+  const data = (body ?? {}) as { link?: unknown; transactionId?: unknown; expiresIn?: unknown }
+  if (typeof data.link !== 'string' || !data.link) throw new AppError('noLink')
+  if (typeof data.transactionId !== 'string' || !data.transactionId) throw new AppError('noTransactionId')
+  const expiresIn = typeof data.expiresIn === 'number' && data.expiresIn > 0 ? data.expiresIn : undefined
+  return { link: data.link, transactionId: data.transactionId, expiresIn }
 }
 
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -78,26 +50,17 @@ const sleep = (ms: number, signal: AbortSignal) =>
     )
   })
 
-// Polls .../vp/status/{id} (derived from the request URL) until the wallet has responded.
-// ponytail: any status that isn't verified:true keeps polling unless it names a failure;
-// tighten once the real pending/failed status values are known.
-export async function awaitClaims(transactionId: string, signal: AbortSignal): Promise<Claims> {
-  const url = `${verifierUrl().replace(/\/request\/?$/, '')}/status/${transactionId}`
+// Polls the BFF until the wallet has responded. The first final answer carries the whole result
+// and the upstream then forgets the transaction, so it is kept only in React state.
+export async function awaitResult(transactionId: string, signal: AbortSignal): Promise<FinalAnswer> {
+  const url = `/api/presentations/${encodeURIComponent(transactionId)}`
   const deadline = Date.now() + TIMEOUT_MS
   while (Date.now() < deadline) {
-    const res = await fetch(url, { signal })
-    if (!res.ok) throw new VpError('statusHttp', { status: res.status, statusText: res.statusText })
-    const data = await res.json()
-    if (data?.verified === true) return data.claims ?? {}
-    if (/fail|reject|expire|denied|error/i.test(String(data?.status))) {
-      // "missing vp_token": the wallet answered without sharing anything.
-      if (/missing vp_token/i.test(String(data?.error))) throw new VpError('noCard')
-      throw new VpError('verifierFailed', {
-        status: String(data.status),
-        detail: data.error ? `: ${data.error}` : '',
-      })
-    }
+    const { res, body } = await call(url, { signal })
+    if (!res.ok) throw errorFromApi(res.status, body)
+    const answer = body as PresentationResponse
+    if (answer.state !== 'pending') return answer
     await sleep(POLL_MS, signal)
   }
-  throw new VpError('timeout')
+  throw new AppError('timeout')
 }
