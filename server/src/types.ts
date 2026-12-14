@@ -94,6 +94,9 @@ export interface PublicConfig {
   trustConfigured: boolean
   // The "Build request" tab is available (SCHEMA_BASE_URL is set).
   schemaBuilder: boolean
+  // The credential schema the "Age check" tab asks for (verifier.config.json age.schemaId, or
+  // AGE_SCHEMA_ID); null hides the tab. It also needs the schema service (schemaBuilder).
+  ageSchemaId: string | null
 }
 
 // --- "Build request": DCQL from a credential schema ---

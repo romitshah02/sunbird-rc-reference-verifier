@@ -19,7 +19,7 @@ const NOTICE_KEY = {
 //  - a credential (VC, JWT, SD-JWT) -> /api/verify
 //  - an https link                  -> /api/resolve-qr (SSRF-guarded fetch) -> /api/verify
 //  - an openid4vp:// wallet link    -> explained, not verifiable here
-export default function QrTab({ qrUrlEnabled }: { qrUrlEnabled: boolean }) {
+export default function QrTab({ qrUrlEnabled, ageThreshold }: { qrUrlEnabled: boolean; ageThreshold: number }) {
   const { t } = useI18n()
   const { state, run, reset } = useAsyncResult()
   const detector = useMemo(() => createDetector(), [])
@@ -134,7 +134,7 @@ export default function QrTab({ qrUrlEnabled }: { qrUrlEnabled: boolean }) {
         <p className="notice">{t('qr.noDetector')}</p>
       )}
 
-      <StatusRegion state={state} busyText={resolving ? t('qr.resolving') : undefined}>
+      <StatusRegion state={state} busyText={resolving ? t('qr.resolving') : undefined} ageThreshold={ageThreshold}>
         {notice && <p className="notice">{t(NOTICE_KEY[notice])}</p>}
       </StatusRegion>
     </div>

@@ -74,6 +74,8 @@ export interface Config {
   schemaToken: string | null
   // Extra hosts a user-supplied schema URL may point at (same syntax as qrAllowlist).
   schemaAllowlist: string[]
+  // Schema id of the age credential (the "Age check" tab). Null = tab off.
+  ageSchemaId: string | null
   allowPrivateNets: boolean
   fetchTimeoutMs: number
   maxFetchBytes: number
@@ -189,6 +191,9 @@ export function loadConfig(env: NodeJS.ProcessEnv, io: ConfigIo): Config {
       ? file.languages.filter((l): l is string => typeof l === 'string')
       : DEFAULT_LANGUAGES
 
+  const fileAge = isObj(file.age) ? file.age : {}
+  const ageSchemaId = env.AGE_SCHEMA_ID?.trim() || (typeof fileAge.schemaId === 'string' ? fileAge.schemaId.trim() : '') || null
+
   const staticDir = env.STATIC_DIR?.trim()
   return {
     port: int('PORT', env.PORT, 3600, 1),
@@ -209,6 +214,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, io: ConfigIo): Config {
     schemaBaseUrl: baseUrl(env.SCHEMA_BASE_URL),
     schemaToken: env.SCHEMA_TOKEN?.trim() || null,
     schemaAllowlist: csv(env.SCHEMA_URL_ALLOWLIST),
+    ageSchemaId,
     allowPrivateNets: bool(env.ALLOW_PRIVATE_NETS),
     fetchTimeoutMs: int('FETCH_TIMEOUT_MS', env.FETCH_TIMEOUT_MS, 10000, 1),
     maxFetchBytes: int('MAX_FETCH_BYTES', env.MAX_FETCH_BYTES, 256 * 1024, 1),
@@ -227,5 +233,7 @@ export function publicConfig(cfg: Config): PublicConfig {
     allowCustomRequests: cfg.allowCustomRequests,
     trustConfigured: cfg.trusted !== null,
     schemaBuilder: cfg.schemaBaseUrl !== null,
+    // The tab lists the schema's fields through the schema service, so it needs both.
+    ageSchemaId: cfg.schemaBaseUrl !== null ? cfg.ageSchemaId : null,
   }
 }

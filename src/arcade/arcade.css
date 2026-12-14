@@ -1,0 +1,364 @@
+/* The age-gated platform. Lavender ground, indigo ink, violet actions. The care goes into the
+   verification step; the log in and access pages are plain. */
+:root {
+  --page: #f3f0ff;
+  --card: #ffffff;
+  --ink: #1b1240;
+  --ink-soft: #4b4575;
+  --line: #cfc8f0;
+  --field: #5a5486;
+  --violet: #5b2ee6;
+  --violet-dark: #4a22c4;
+  --ok: #bfeed6;
+  --bad: #b3261e;
+  --bad-soft: #fde8e6;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.55 'Outfit Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.page {
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+}
+h2 {
+  font-size: 1.35rem;
+}
+p {
+  margin-block: 0 1rem;
+}
+.lede {
+  max-inline-size: 36rem;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+}
+.small {
+  margin-block: 0.75rem 0;
+  font-size: 0.95rem;
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--card);
+}
+/* The details step: the heading and explanation on the left, the fields in a narrow column on the
+   right, so an input is never wider than a line of text. */
+.details {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 52rem) {
+  .details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* Forms */
+/* Spacing is on the bottom only: in the two-column grid, top and bottom margins would add up. */
+.field {
+  margin: 0 0 1.25rem;
+}
+.field label,
+.more label {
+  display: block;
+  margin-block-end: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.field input,
+.more input {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.55rem 0.85rem;
+  border: 2px solid var(--field);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.field input:hover,
+.more input:hover {
+  border-color: var(--ink);
+}
+/* Focus: a violet border and a soft ring, inside the field so it never overlaps its neighbour. */
+.field input:focus-visible,
+.more input:focus-visible {
+  border-color: var(--violet);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(91 46 230 / 0.28);
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.field input[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 4px rgb(179 38 30 / 0.25);
+}
+/* The browser's autofill colour would hide the field's own background. */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 1000px #fff inset;
+}
+.field-error {
+  margin: 0.3rem 0 0;
+  color: #8a1c15;
+  font-weight: 600;
+}
+.form-error {
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--bad-soft);
+  color: #8a1c15;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-wide {
+  inline-size: 100%;
+}
+.btn-primary {
+  background: var(--violet);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--violet-dark);
+}
+.btn-quiet {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+.btn-quiet:hover {
+  background: #fff;
+}
+.actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.25rem 0;
+}
+
+/* The verification step: the explanation on the left, the check on the right, across the page */
+.gate {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 52rem) {
+  .gate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    align-items: start;
+  }
+}
+.share {
+  display: grid;
+  gap: 0.6rem;
+  max-inline-size: 34rem;
+  margin: 0 0 1.5rem;
+}
+.share div {
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+.share dt {
+  font-weight: 800;
+}
+.share dd {
+  margin: 0;
+}
+.how {
+  max-inline-size: 34rem;
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.how li {
+  padding-block: 0.2rem;
+}
+
+fieldset {
+  margin: 1.25rem 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 800;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  margin-block-end: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.opt:has(input:checked) {
+  border-color: var(--violet);
+  background: #f6f2ff;
+}
+.opt input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--violet);
+}
+
+/* The QR sits in a scanner viewfinder: four corner brackets */
+.scan {
+  text-align: center;
+}
+.finder {
+  --c: var(--violet);
+  --t: 4px;
+  --l: 28px;
+  display: inline-grid;
+  padding: 1.1rem;
+  line-height: 0;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
+.finder.is-expired {
+  opacity: 0.25;
+}
+.scan .btn {
+  margin-block-start: 1rem;
+}
+.spinner {
+  display: inline-block;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  margin-inline-end: 0.3rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.more {
+  margin-block-start: 1rem;
+  text-align: start;
+}
+.more summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.row {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.outcome {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+}
+.outcome ul {
+  margin-block: 0 0.5rem;
+  padding-inline-start: 1.2rem;
+}
+.outcome-ok {
+  background: var(--ok);
+}
+.outcome-no {
+  border: 3px solid var(--bad);
+  background: var(--bad-soft);
+}
+.status {
+  padding: 1rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

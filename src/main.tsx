@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/outfit'
-import './index.css'
+import './topbar.css'
 import App from './App'
 import { I18nProvider } from './i18n/i18n'
 

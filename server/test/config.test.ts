@@ -66,6 +66,20 @@ describe('loadConfig', () => {
   })
 })
 
+describe('age schema', () => {
+  const withSchemas = { SCHEMA_BASE_URL: 'http://schemas.internal:3333' }
+  it('is off by default and when the schema service is not configured', () => {
+    expect(publicConfig(loadConfig(withSchemas, io)).ageSchemaId).toBeNull()
+    expect(publicConfig(loadConfig({ AGE_SCHEMA_ID: 'did:schema:age' }, io)).ageSchemaId).toBeNull()
+  })
+  it('comes from AGE_SCHEMA_ID, or from age.schemaId in the config file; the variable wins', () => {
+    expect(publicConfig(loadConfig({ ...withSchemas, AGE_SCHEMA_ID: ' did:schema:env ' }, io)).ageSchemaId).toBe('did:schema:env')
+    const file = { baseDir: '/x', readText: (p: string) => (p.endsWith('verifier.config.json') ? JSON.stringify({ age: { schemaId: 'did:schema:file' } }) : null) }
+    expect(publicConfig(loadConfig(withSchemas, file)).ageSchemaId).toBe('did:schema:file')
+    expect(publicConfig(loadConfig({ ...withSchemas, AGE_SCHEMA_ID: 'did:schema:env' }, file)).ageSchemaId).toBe('did:schema:env')
+  })
+})
+
 describe('vpFormatsFor', () => {
   it('gives only what a request for one format needs', () => {
     expect(Object.keys(vpFormatsFor('ldp_vc'))).toEqual(['ldp_vc', 'ldp_vp'])

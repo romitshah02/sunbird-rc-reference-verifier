@@ -40,9 +40,9 @@ function Countdown({ left }: { left: number }) {
 // What a presentation request shows after it is started: progress, error, the QR to scan, then
 // the wallet's answer. Shared by the "Request a presentation" and "Build request" tabs. It is a
 // polite live region so a screen reader announces each change.
-export default function VpFlowView({ state, reset }: { state: VpState; reset: () => void }) {
+export default function VpFlowView({ state, reset, ageThreshold }: { state: VpState; reset: () => void; ageThreshold: number }) {
   const { t, errorText, reasonText } = useI18n()
-  useShowResult(state.status === 'done' ? state.result : undefined, true)
+  useShowResult(state.status === 'done' ? state.result : undefined, true, ageThreshold)
   const urlRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const left = useSecondsLeft(state.status === 'ready' ? state.expiresAt : undefined)

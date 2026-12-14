@@ -1,0 +1,175 @@
+/* The bar that switches between use cases. Global and deliberately independent of the views'
+   own stylesheets (which are mounted one at a time): fixed colours, no shared variables. */
+.uc {
+  /* Height of the bar; the shop counter subtracts it so its full-screen answer still fits. */
+  --bar: 3.5rem;
+}
+html {
+  scroll-padding-block-start: 3.75rem;
+}
+
+.uc-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  block-size: var(--bar);
+  padding-inline: clamp(0.75rem, 3vw, 2rem);
+  background: #161b29;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.uc-bar ul {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+.uc-bar button {
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: 600 0.95rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.uc-bar button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.uc-bar button[aria-current='page'] {
+  background: #fff;
+  color: #161b29;
+}
+.uc-bar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.uc-bar button[aria-current='page']:focus-visible {
+  outline-color: #7aa2ff;
+}
+
+/* The page that opens each use case: its flow, who does what, and Start. */
+body {
+  margin: 0;
+}
+.uc-intro {
+  min-block-size: calc(100dvh - var(--bar));
+  background: #f4f5f8;
+  color: #161b29;
+  font: 1rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.uc-intro-in {
+  display: grid;
+  gap: 2.5rem;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem) 4rem;
+}
+@media (min-width: 52rem) {
+  .uc-intro-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    align-items: start;
+  }
+}
+.uc-intro h1,
+.uc-intro h2 {
+  margin: 0 0 0.75rem;
+  font-family: 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.uc-intro h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  font-weight: 800;
+}
+.uc-intro h2 {
+  margin-block-start: 1.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.uc-intro h1:focus {
+  outline: none;
+}
+.uc-lede {
+  max-inline-size: 36rem;
+  margin: 0 0 0.5rem;
+  color: #46506a;
+  font-size: 1.125rem;
+}
+
+/* The steps are a real sequence, so they are numbered, one under the other. */
+.uc-flow {
+  display: grid;
+  gap: 0.6rem;
+  max-inline-size: 36rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+.uc-flow li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  font-weight: 600;
+  counter-increment: flow;
+}
+.uc-flow li::before {
+  content: counter(flow);
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+
+.uc-facts {
+  display: grid;
+  gap: 0.6rem;
+  max-inline-size: 36rem;
+  margin: 0 0 1.75rem;
+}
+.uc-facts div {
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+.uc-facts dt {
+  font-weight: 800;
+}
+.uc-facts dd {
+  margin: 0;
+}
+
+.uc-start {
+  min-block-size: 3.25rem;
+  padding: 0 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 800 1.1rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  cursor: pointer;
+}
+.uc-start:hover {
+  filter: brightness(0.92);
+}
+.uc-start:focus-visible {
+  outline: 3px solid #161b29;
+  outline-offset: 3px;
+}

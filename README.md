@@ -121,6 +121,7 @@ All configuration is read by the BFF at startup. Nothing here is exposed to the 
 | `SCHEMA_BASE_URL` | none | credential-schema service base URL (e.g. `http://localhost:3333`). Enables the "Credential schema" choice on the Request tab; unset hides it. |
 | `SCHEMA_URL_ALLOWLIST` | empty | Comma-separated hosts (same syntax as `QR_URL_ALLOWLIST`) a user-supplied schema URL, or a schema service added in the UI, may point at, besides the `SCHEMA_BASE_URL` host. `*` allows any public host; private, loopback and link-local addresses stay refused unless `ALLOW_PRIVATE_NETS`. |
 | `SCHEMA_TOKEN` | none | Static bearer token for the schema service, sent only to `SCHEMA_BASE_URL`. |
+| `AGE_SCHEMA_ID` | none | Schema id of the age credential. With `SCHEMA_BASE_URL` set, turns the **Age check** tab on (see "Age check"). Also read from `age.schemaId` in `verifier.config.json`; the variable wins. |
 | `ALLOW_PRIVATE_NETS` | `false` | Allow private, loopback and link-local targets and plain `http` for QR links and for schema URLs outside the schema service. Development only. |
 | `FETCH_TIMEOUT_MS` | `10000` | Timeout for QR URL and schema URL fetches and for calls to the upstream services. |
 | `MAX_FETCH_BYTES` | `262144` | Maximum size of a fetched QR URL, schema URL or schema list response. Raise it if the schema service has many schemas (the list endpoint returns every schema in full). |
@@ -219,6 +220,17 @@ How each check is decided:
 - **Status**: only what the upstream reports (`revoked` in credentials-service, `checks.status` in oid4vc-service). Revoked is `REVOKED`. If it does not report, it is `NOT_CHECKED` with `STATUS_NOT_CHECKED`.
 - **Holder binding**: presentations only, from the oid4vc-service presentation-level check (`NONCE_MISMATCH` when core says the nonce is wrong). Direct verification reports `NOT_CHECKED` and does not require it.
 - **Trust**: the trusted-issuers file, independent of all of the above.
+
+## Age check
+
+The **Age check** tab answers one question, "is this person at least N years old?", with **Allowed** or **Not allowed**. It never shows a date of birth, a name or a claims table. It appears only when the schema service (`SCHEMA_BASE_URL`) and an age schema (`AGE_SCHEMA_ID`) are both configured, and it is the first tab.
+
+The age schema is an SD-JWT credential whose fields are booleans named `age_over_NN` (for example `age_over_13`, `age_over_18`, `age_over_21`), none of them required. The verifier picks the minimum age from the `age_over_NN` fields the schema declares; the request asks for that one field only. Two ways to check:
+
+- **Ask the wallet.** The page shows a request QR code (or an "open in wallet" link), as on the Request tab. The holder consents and the wallet answers; the presentation is bound to the holder's key and this request's nonce.
+- **Scan the holder's QR code.** The credential is verified directly, as on the Scan tab. A scanned credential is **not** bound to its holder, so a copied QR code would pass. The result page says so.
+
+**Allowed** needs both a fully `VALID` result (so an untrusted issuer, an incomplete check, a revoked or expired credential are all refused) and the requested flag equal to `true`. Anything else is **Not allowed** (fail closed). The rule is `ageVerdict` in `server/src/age.ts`.
 
 ## Build request
 

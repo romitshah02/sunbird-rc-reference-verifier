@@ -8,14 +8,16 @@ import { useShowResult } from './resultPage'
 export default function StatusRegion({
   state,
   busyText,
+  ageThreshold,
   children,
 }: {
   state: ResultState
   busyText?: string
+  ageThreshold: number
   children?: ReactNode
 }) {
   const { t, errorText } = useI18n()
-  useShowResult(state.status === 'done' ? state.result : undefined, false)
+  useShowResult(state.status === 'done' ? state.result : undefined, false, ageThreshold)
   return (
     <div className="status-region" aria-live="polite">
       {state.status === 'busy' && <p className="muted">{busyText ?? t('common.checking')}</p>}

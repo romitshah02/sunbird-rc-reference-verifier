@@ -1,0 +1,635 @@
+/* Brightwater, the demo bottle shop. Cool chalk, navy ink, cobalt for actions, saffron for the
+   things you hold (caps, the age tag button). One bold element: the QR on a hang tag. */
+:root {
+  --chalk: #eef1f6;
+  --paper: #ffffff;
+  --navy: #13204b;
+  --ink-soft: #4a5578;
+  --field: #5e6a91;
+  --line: #cbd2e3;
+  --cobalt: #2447d1;
+  --cobalt-dark: #1b37a8;
+  --saffron: #f5b82e;
+  --saffron-soft: #fff1cc;
+  --mint: #b9e6d0;
+  --red: #c2342b;
+  --red-dark: #9e1f17;
+  --red-soft: #fbe3e0;
+  --display: 'Outfit Variable', system-ui, sans-serif;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--chalk);
+  color: var(--navy);
+  font: 1rem/1.55 var(--body);
+  -webkit-text-size-adjust: 100%;
+}
+
+.page {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  padding: 0.6rem 1rem;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 0.5rem;
+  z-index: 10;
+}
+.skip:focus {
+  inset-block-start: 1rem;
+}
+
+/* Header */
+.top {
+  background: var(--paper);
+  border-block-end: 2px solid var(--navy);
+}
+.top-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 4rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: 800 1.5rem/1 var(--display);
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.brand-cap {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 3px var(--navy);
+}
+.bag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--navy);
+  font: 700 1rem var(--body);
+  cursor: pointer;
+}
+.bag-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.6rem;
+  block-size: 1.6rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+main {
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Type */
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--display);
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-inline-size: 20ch;
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+p {
+  margin-block: 0 1rem;
+}
+.lede {
+  max-inline-size: 38rem;
+  margin-block: 1rem 1.5rem;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+}
+.muted {
+  color: var(--ink-soft);
+}
+.price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: 700 1rem/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--cobalt);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--cobalt-dark);
+}
+.btn-quiet {
+  border-color: var(--navy);
+  background: transparent;
+  color: var(--navy);
+}
+.btn-quiet:hover {
+  background: var(--paper);
+}
+.btn-saffron {
+  background: var(--saffron);
+  color: var(--navy);
+}
+.btn-saffron:hover {
+  background: #ffc94d;
+}
+.btn-round {
+  inline-size: 2.75rem;
+  padding: 0;
+  border-color: var(--navy);
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 1.25rem;
+}
+.btn-wide {
+  inline-size: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+/* Product drawings */
+.bottle {
+  inline-size: 52%;
+  block-size: auto;
+  fill: var(--navy);
+}
+.bottle-label {
+  fill: #fff;
+  opacity: 0.92;
+}
+/* The age limit next to an item's name, a small cap */
+.cap-inline {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.1rem;
+  block-size: 2.1rem;
+  margin-inline-start: 0.6rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font: 800 0.85rem var(--display);
+  vertical-align: middle;
+}
+
+/* Two columns: main content and the order summary */
+.two-col,
+.gate {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 52rem) {
+  .two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: 3rem;
+    align-items: start;
+  }
+  .gate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+
+/* Bag */
+.bag-lines {
+  margin: 1.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.bag-line {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  /* name and note on the left, price on the right */
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--line);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0.9rem;
+}
+.thumb .bottle {
+  inline-size: 55%;
+}
+.bag-name {
+  font-size: 1.05rem;
+}
+.bag-line-body p {
+  margin: 0.15rem 0 0;
+}
+.empty .btn {
+  margin-block-start: 0.5rem;
+}
+
+/* Order summary */
+.summary {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--paper);
+}
+.summary-lines {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.summary-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+}
+.totals {
+  margin: 0;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--line);
+}
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.2rem;
+}
+.totals dt,
+.totals dd {
+  margin: 0;
+}
+.totals dd {
+  font-variant-numeric: tabular-nums;
+}
+.totals .grand {
+  padding-block-start: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.age-note {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--saffron-soft);
+}
+section > .age-note {
+  max-inline-size: 38rem;
+}
+
+/* Delivery form */
+.field {
+  max-inline-size: 30rem;
+  margin-block: 1.1rem;
+}
+.field label {
+  display: block;
+  margin-block-end: 0.35rem;
+  font-weight: 700;
+}
+.field input,
+.more input {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--field);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--navy);
+  font: inherit;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.field-error,
+.form-error {
+  margin: 0.35rem 0 0;
+  color: var(--red-dark);
+  font-weight: 600;
+}
+.form-error {
+  max-inline-size: 30rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--red-soft);
+}
+
+/* Checkout progress: a real sequence, so it is numbered */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-soft);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.steps li[aria-current='step'] {
+  color: var(--navy);
+  font-weight: 700;
+}
+.steps li[aria-current='step']::before {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.steps li.is-done::before {
+  border-color: var(--navy);
+  background: var(--mint);
+  color: var(--navy);
+}
+
+/* Age check */
+.share {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 34rem;
+  margin: 0 0 1.5rem;
+}
+.share div {
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.share dt {
+  font-weight: 800;
+}
+.share dd {
+  margin: 0;
+}
+.how {
+  max-inline-size: 34rem;
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.how li {
+  padding-block: 0.2rem;
+}
+
+/* The hang tag that holds the QR code */
+.tag {
+  position: relative;
+  max-inline-size: 22rem;
+  margin: 3.5rem auto 1rem;
+  padding: 3.25rem 1.5rem 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--cobalt);
+  color: #fff;
+  text-align: center;
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -3rem;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  block-size: 3.6rem;
+  background: var(--navy);
+}
+.tag-hole {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: calc(50% - 0.6rem);
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  border-radius: 50%;
+  background: var(--chalk);
+  box-shadow: inset 0 0 0 3px var(--navy);
+}
+.tag-title {
+  margin-block-end: 1rem;
+  font-size: 1.35rem;
+}
+.tag-qr {
+  display: inline-grid;
+  padding: 0.6rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  line-height: 0;
+}
+.tag-qr.is-expired {
+  opacity: 0.25;
+}
+.tag-small {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+.tag .btn {
+  margin-block-start: 1rem;
+}
+.tag :focus-visible {
+  outline-color: #fff;
+}
+.spinner {
+  display: inline-block;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  margin-inline-end: 0.3rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The choices made before a request is created */
+.choose {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--paper);
+}
+.choose fieldset {
+  margin: 1.25rem 0;
+  padding: 0;
+  border: 0;
+}
+.choose legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-weight: 800;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  margin-block-end: 0.5rem;
+  cursor: pointer;
+}
+.opt:has(input:checked) {
+  border-color: var(--cobalt);
+  background: #f3f6ff;
+}
+.opt input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--cobalt);
+}
+
+.outcome {
+  margin-block-start: 3.5rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+}
+.outcome h2 {
+  margin-block-end: 0.5rem;
+  font-size: 1.4rem;
+}
+.outcome ul {
+  margin-block: 0 0.5rem;
+  padding-inline-start: 1.2rem;
+}
+.outcome-ok {
+  background: var(--mint);
+}
+.outcome-no {
+  border: 3px solid var(--red);
+  background: var(--red-soft);
+}
+.status {
+  margin-block-start: 3.5rem;
+  text-align: center;
+}
+
+.more {
+  max-inline-size: 22rem;
+  margin: 1rem auto 0;
+}
+.more summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.more-body label {
+  display: block;
+  margin-block-end: 0.35rem;
+  font-weight: 700;
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.foot {
+  padding-block: 2rem 3rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 36rem) {
+  .bag-line {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
