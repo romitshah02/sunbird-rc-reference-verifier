@@ -77,7 +77,7 @@ export default function App() {
         <header className="topbar">
           <h1 className="brand">{t('app.title')}</h1>
           {!shown && (
-            <div role="tablist" aria-label={t('tabs.label')} className="tabs" onKeyDown={onKeyDown}>
+            <div role="tablist" aria-label={t('tabs.label')} className="tabs">
               {tabs.map((id) => (
                 <button
                   key={id}
@@ -91,6 +91,7 @@ export default function App() {
                   aria-controls={`panel-${id}`}
                   tabIndex={tab === id ? 0 : -1}
                   onClick={() => setTab(id)}
+                  onKeyDown={onKeyDown}
                 >
                   {t(`tab.${id}`)}
                 </button>

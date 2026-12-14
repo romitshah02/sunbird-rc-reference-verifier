@@ -6,7 +6,10 @@ import { AppError, errorFromApi, isAbort } from './errors'
 export async function call(path: string, init?: RequestInit): Promise<{ res: Response; body: unknown }> {
   let res: Response
   try {
-    res = await fetch(path, init)
+    // Same-origin BFF calls only: reject anything that resolves elsewhere or outside /api/.
+    const url = new URL(path, location.origin)
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) throw new AppError('network')
+    res = await fetch(url, init)
   } catch (err) {
     if (isAbort(err)) throw err
     throw new AppError('network')

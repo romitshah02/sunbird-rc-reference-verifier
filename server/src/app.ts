@@ -64,7 +64,7 @@ export async function buildApp(cfg: Config): Promise<FastifyInstance> {
 
   const mapOptions = (): MapOptions => ({ nowMs: Date.now(), skewSeconds: cfg.clockSkewSeconds, trusted: cfg.trusted })
 
-  app.addHook('onSend', async (req, reply, payload) => {
+  app.addHook('onSend', (req, reply, payload, done) => {
     reply.header('x-content-type-options', 'nosniff')
     reply.header('referrer-policy', 'no-referrer')
     reply.header('x-frame-options', 'DENY')
@@ -77,14 +77,15 @@ export async function buildApp(cfg: Config): Promise<FastifyInstance> {
       reply.header('cache-control', 'no-store')
       reply.header('pragma', 'no-cache')
     }
-    return payload
+    done(null, payload)
   })
 
-  app.addHook('onResponse', async (req, reply) => {
+  app.addHook('onResponse', (req, reply, done) => {
     req.log.info(
       { method: req.method, route: req.routeOptions?.url ?? 'unmatched', status: reply.statusCode, ms: Math.round(reply.elapsedTime) },
       'request',
     )
+    done()
   })
 
   app.setErrorHandler((err: FastifyError, req, reply) => {
@@ -94,9 +95,9 @@ export async function buildApp(cfg: Config): Promise<FastifyInstance> {
     void reply.code(status).send({ error: status === 413 ? 'PAYLOAD_TOO_LARGE' : status < 500 ? 'BAD_REQUEST' : 'INTERNAL_ERROR' })
   })
 
-  app.get('/api/health', async () => ({ status: 'ok' }))
+  app.get('/api/health', () => ({ status: 'ok' }))
 
-  app.get('/api/config', async () => publicConfig(cfg))
+  app.get('/api/config', () => publicConfig(cfg))
 
   // Answer a schema-builder failure with its stable code; anything unexpected is a 500.
   const schemaFail = (reply: FastifyReply, e: unknown) => {

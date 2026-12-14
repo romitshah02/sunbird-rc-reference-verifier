@@ -27,7 +27,7 @@ export interface UrlPolicy {
 function v4Bytes(ip: string): number[] | null {
   const p = ip.split('.')
   if (p.length !== 4) return null
-  const n = p.map((x) => (/^\d{1,3}$/.test(x) ? Number(x) : NaN))
+  const n = p.map((x) => (/^\d{1,3}$/.test(x) ? Number(x) : Number.NaN))
   return n.every((x) => x >= 0 && x <= 255) ? n : null
 }
 
@@ -65,10 +65,10 @@ function parseV6(ip: string): number[] | null {
   if (halves.length === 2) {
     const fill = 8 - head.length - rest.length
     if (fill < 1) return null
-    groups = [...head, ...Array<string>(fill).fill('0'), ...rest]
+    groups = [...head, ...new Array<string>(fill).fill('0'), ...rest]
   } else groups = head
   if (groups.length !== 8) return null
-  const nums = groups.map((g) => (/^[0-9a-f]{1,4}$/i.test(g) ? parseInt(g, 16) : NaN))
+  const nums = groups.map((g) => (/^[0-9a-f]{1,4}$/i.test(g) ? Number.parseInt(g, 16) : Number.NaN))
   return nums.some(Number.isNaN) ? null : nums
 }
 

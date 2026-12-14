@@ -88,7 +88,7 @@ export default function QrTab({ qrUrlEnabled }: { qrUrlEnabled: boolean }) {
         setScanning(false)
         setNotice('cameraError')
       }
-    })()
+    })().catch(() => undefined) // errors are handled inside; this only marks the promise as handled
     return () => {
       stopped = true
       window.clearInterval(timer)

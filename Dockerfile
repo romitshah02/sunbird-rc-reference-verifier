@@ -3,7 +3,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/package-lock.json server/
-RUN npm ci && npm ci --prefix server
+RUN npm ci --ignore-scripts && npm ci --ignore-scripts --prefix server
 COPY . .
 # SPA -> /app/dist, BFF -> /app/server/dist
 RUN npm run build
@@ -13,7 +13,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3600
 COPY server/package.json server/package-lock.json server/
-RUN npm ci --omit=dev --prefix server
+RUN npm ci --omit=dev --ignore-scripts --prefix server
 COPY --from=build /app/server/dist server/dist
 COPY --from=build /app/dist dist
 # Mount verifier.config.json / trusted-issuers.json and point VERIFIER_CONFIG_FILE /

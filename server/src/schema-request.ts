@@ -1,4 +1,5 @@
 import { DEFAULT_VP_FORMATS, type Config, type Dcql, type PresentationDefinition } from './config.js'
+import { stripTrailingSlashes } from './slashes.js'
 import { SsrfError, checkUrl, fetchText } from './ssrf.js'
 import type { ResolvedSchema, SchemaErrorCode, SchemaFormat, SchemaField, SchemaSummary } from './types.js'
 import { UpstreamError, UpstreamTooLarge, getJson } from './upstream.js'
@@ -54,7 +55,7 @@ export function classifyFormat(format: string): SchemaFormat {
 
 const versionOf = (e: Record<string, unknown>): number[] => {
   const v = str(e.version) ?? (isObj(e.schema) ? str(e.schema.version) : null) ?? ''
-  return [0, 1, 2].map((i) => parseInt(v.split('.')[i] ?? '', 10) || 0)
+  return [0, 1, 2].map((i) => Number.parseInt(v.split('.')[i] ?? '', 10) || 0)
 }
 
 // Several versions of one schema: the highest version wins.
@@ -227,7 +228,7 @@ export function classifySchemaUrl(raw: string, cfg: SchemaConfig): SchemaTarget 
   }
   const base = new URL(cfg.schemaBaseUrl)
   if (u.origin === base.origin) {
-    const prefix = base.pathname.replace(/\/+$/, '')
+    const prefix = stripTrailingSlashes(base.pathname)
     const m = u.pathname.startsWith(prefix) ? /^\/credential-schema\/([^/]+)(?:\/[^/]+)?\/?$/.exec(u.pathname.slice(prefix.length)) : null
     if (!m || m[1] === 'oid4vci-configs') throw new SsrfError('URL_NOT_ALLOWED')
     try {
@@ -263,7 +264,7 @@ export function schemaService(cfg: SchemaConfig, service: unknown): SchemaServic
     throw new SsrfError('BAD_URL')
   }
   const base = new URL(cfg.schemaBaseUrl)
-  const rootOf = (x: URL) => x.origin + x.pathname.replace(/\/+$/, '')
+  const rootOf = (x: URL) => x.origin + stripTrailingSlashes(x.pathname)
   // The configured service itself needs no guard (it may legitimately be http or private).
   if (rootOf(u) === rootOf(base)) return { cfg, guarded: false }
   checkUrl(service.trim(), { allowlist: [base.hostname, ...cfg.schemaAllowlist], allowPrivate: cfg.allowPrivateNets })

@@ -1,3 +1,4 @@
+import { stripTrailingSlashes } from './slashes.js'
 import type { Trust } from './types.js'
 
 export interface TrustedIssuer {
@@ -19,7 +20,7 @@ const asObject = (v: unknown): Record<string, unknown> | null =>
 export function normalizeIssuer(v: unknown): string | null {
   const id = typeof v === 'string' ? v : asObject(v)?.id
   if (typeof id !== 'string') return null
-  const s = id.trim().split('#')[0].replace(/\/+$/, '')
+  const s = stripTrailingSlashes(id.trim().split('#')[0])
   return s || null
 }
 

@@ -2,7 +2,9 @@
 // decodes locally; signature checking is credentials-service's job.
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')
 
-export const jwt = (payload: unknown, header: unknown = { alg: 'EdDSA', typ: 'JWT' }) =>
+const DEFAULT_HEADER = { alg: 'EdDSA', typ: 'JWT' }
+
+export const jwt = (payload: unknown, header: unknown = DEFAULT_HEADER) =>
   `${b64(header)}.${b64(payload)}.c2ln`
 
 export const disclosure = (name: string, value: unknown) => b64(['salt', name, value])

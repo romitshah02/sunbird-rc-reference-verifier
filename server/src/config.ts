@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { stripTrailingSlashes } from './slashes.js'
 import { parseTrustedIssuers, type TrustedIssuers } from './trust.js'
 import type { OAuthConfig } from './oauth.js'
 import type { PublicConfig } from './types.js'
@@ -99,7 +100,7 @@ export const GENERIC_PRESET: Preset = {
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const csv = (v: string | undefined): string[] => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 const bool = (v: string | undefined, def = false) => (v === undefined || v === '' ? def : /^(1|true|yes|on)$/i.test(v))
-const baseUrl = (v: string | undefined) => (v && v.trim() ? v.trim().replace(/\/+$/, '') : null)
+const baseUrl = (v: string | undefined) => (v && v.trim() ? stripTrailingSlashes(v.trim()) : null)
 
 function int(name: string, v: string | undefined, def: number, min = 0): number {
   if (v === undefined || v === '') return def
