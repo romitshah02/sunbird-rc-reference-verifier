@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-export type View = 'ecommerce' | 'wine' | 'service'
+export type View = 'ecommerce' | 'retail' | 'service'
 
 interface Info {
   title: string
@@ -22,7 +22,7 @@ const INFO: Record<View, Info> = {
       { label: 'Privacy', value: 'The seller never sees date of birth, name or identity' },
     ],
   },
-  wine: {
+  retail: {
     title: 'Retail shop',
     blurb: 'Buying tobacco or alcohol in a physical store.',
     steps: ['The citizen consents in their wallet', 'The assistant scans the QR code', 'The age check service confirms', 'Sale allowed or declined'],
@@ -49,7 +49,7 @@ const INFO: Record<View, Info> = {
 // Button colour per use case, matching the look of its own screens.
 const ACCENT: Record<View, { bg: string; ink: string }> = {
   ecommerce: { bg: '#2447d1', ink: '#ffffff' },
-  wine: { bg: '#ffb400', ink: '#0f2a2b' },
+  retail: { bg: '#ffb400', ink: '#0f2a2b' },
   service: { bg: '#5b2ee6', ink: '#ffffff' },
 }
 

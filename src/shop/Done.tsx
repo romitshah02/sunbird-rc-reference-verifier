@@ -27,7 +27,7 @@ export default function Done({ bag, verifiedAge, onRestart }: { bag: Bag; verifi
             Start again
           </button>
         </div>
-        <p className="muted">Brightwater is a demo shop. No order is taken and nothing is charged.</p>
+        <p className="muted">This is a Sunbird Rc Demo Application no order is taken nothing is stored.</p>
       </section>
       <Summary bag={bag} />
     </div>

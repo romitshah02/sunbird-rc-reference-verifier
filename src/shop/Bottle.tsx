@@ -3,7 +3,7 @@ import type { Kind } from './products'
 
 // Flat product drawings. Decorative: the product name always sits next to them.
 const SHAPES: Record<Kind, ReactNode> = {
-  wine: (
+  retail: (
     <>
       <path d="M54 8h12v36c0 9 24 17 24 42v62a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V86c0-25 24-33 24-42z" />
       <rect x="40" y="100" width="40" height="34" rx="3" className="bottle-label" />

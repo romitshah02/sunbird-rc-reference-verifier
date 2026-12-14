@@ -173,3 +173,30 @@ body {
   outline: 3px solid #161b29;
   outline-offset: 3px;
 }
+
+/* Phones: the three buttons share the bar equally and their labels wrap instead of scrolling
+   sideways; Start fills the width so it is easy to tap. */
+@media (max-width: 36rem) {
+  .uc-bar {
+    padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+  }
+  .uc-bar nav {
+    inline-size: 100%;
+  }
+  .uc-bar ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    overflow: visible;
+  }
+  .uc-bar button {
+    inline-size: 100%;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .uc-start {
+    inline-size: 100%;
+  }
+}

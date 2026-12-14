@@ -298,6 +298,21 @@ legend {
 .finder.is-expired {
   opacity: 0.25;
 }
+/* The QR shrinks with the card on a narrow phone instead of overflowing it. */
+.finder {
+  max-inline-size: 100%;
+}
+.finder svg {
+  inline-size: 100%;
+  max-inline-size: 216px;
+  block-size: auto;
+}
+@media (max-width: 36rem) {
+  .card,
+  .outcome {
+    padding: 1.1rem;
+  }
+}
 .scan .btn {
   margin-block-start: 1rem;
 }

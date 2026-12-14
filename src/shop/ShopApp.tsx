@@ -8,8 +8,7 @@ import { PRODUCTS, SAMPLE_BAG, requiredAge, type Bag } from './products'
 
 type Step = 'bag' | 'age' | 'done'
 
-// Brightwater, a demo online shop, reduced to the part that matters: a bag with two items, the
-// age check done through the Sunbird RC verifier, then the order. In memory only; a reload starts over.
+
 export default function ShopApp() {
   const [step, setStep] = useState<Step>('bag')
   const [bag, setBag] = useState<Bag>(SAMPLE_BAG)
@@ -92,7 +91,7 @@ export default function ShopApp() {
       </main>
 
       <footer className="foot page">
-        <p>Brightwater is a demo shop for the Sunbird RC age check. Nothing is stored and nothing is charged.</p>
+        <p>This is a demo shop for the Sunbird RC age check. Nothing is stored and nothing is charged.</p>
       </footer>
     </>
   )

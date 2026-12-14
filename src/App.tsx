@@ -9,7 +9,7 @@ import shopCss from './shop/shop.css?inline'
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'ecommerce', label: 'E-commerce' },
-  { id: 'wine', label: 'Wine Shop' },
+  { id: 'retail', label: 'Retail Shop' },
   { id: 'service', label: 'Age Verification Service' },
 ]
 
@@ -60,7 +60,7 @@ export default function App() {
           <ShopApp />
         </>
       )}
-      {started && view === 'wine' && (
+      {started && view === 'retail' && (
         <>
           <style>{counterCss}</style>
           <CounterApp />

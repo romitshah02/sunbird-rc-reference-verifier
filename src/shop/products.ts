@@ -1,6 +1,6 @@
 // The demo shop's stock and the arithmetic of a bag. Prices are in cents. Nothing here is stored.
 
-export type Kind = 'wine' | 'spirit' | 'beer' | 'glass' | 'food'
+export type Kind = 'retail' | 'spirit' | 'beer' | 'glass' | 'food'
 
 export interface Product {
   id: string
