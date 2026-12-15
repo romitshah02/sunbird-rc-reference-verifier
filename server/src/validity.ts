@@ -28,7 +28,8 @@ const present = (v: unknown) => v !== undefined && v !== null && v !== ''
 // issuanceDate, exp, validUntil, expirationDate). All of them must hold, with `skewSeconds`
 // of tolerance either way.
 // - a date outside its window            -> FAILED (EXPIRED / NOT_YET_VALID)
-// - no date at all, or one we can't read -> NOT_CHECKED (never assume valid)
+// - no date at all                       -> OK (the credential sets no validity period)
+// - a date we can't read                 -> NOT_CHECKED (never assume valid)
 export function checkValidity(
   notBefore: unknown[],
   notAfter: unknown[],
@@ -43,7 +44,6 @@ export function checkValidity(
 
   if (nbMs.some((t) => t !== null && nowMs + skew < t)) return { state: 'FAILED', code: 'NOT_YET_VALID' }
   if (naMs.some((t) => t !== null && nowMs - skew > t)) return { state: 'FAILED', code: 'EXPIRED' }
-  if (nb.length + na.length === 0) return { state: 'NOT_CHECKED' }
   if (nbMs.some((t) => t === null) || naMs.some((t) => t === null)) return { state: 'NOT_CHECKED' }
   return { state: 'OK' }
 }

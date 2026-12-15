@@ -100,12 +100,11 @@ describe('mapDirectVerify (JWT VC)', () => {
     expect(codes(expired)).toEqual(['EXPIRED'])
   })
 
-  it('leaves validity NOT_CHECKED when the credential carries no dates', () => {
+  it('passes validity when the credential carries no dates: it sets no validity period', () => {
     const vc = decodeCredential(jwt({ iss: 'did:web:i.example' }))!
     const r = mapDirectVerify(coreOk, vc, opts)
-    expect(r.checks.validity).toBe('NOT_CHECKED')
-    expect(r.overall).toBe('INCOMPLETE')
-    expect(r.reasons).toContainEqual({ code: 'CHECK_NOT_CHECKED', detail: 'validity' })
+    expect(r.checks.validity).toBe('OK')
+    expect(r.reasons).not.toContainEqual({ code: 'CHECK_NOT_CHECKED', detail: 'validity' })
   })
 
   it('maps a bad proof to SIGNATURE_INVALID and hides claims', () => {

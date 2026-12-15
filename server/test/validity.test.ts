@@ -38,9 +38,11 @@ describe('checkValidity', () => {
   it('checks every candidate date (JWT exp and vc.validUntil)', () => {
     expect(checkValidity([], [iso(3600), iso(-3600)], NOW, 60).code).toBe('EXPIRED')
   })
-  it('never assumes valid: no dates or unreadable dates are NOT_CHECKED', () => {
-    expect(checkValidity([], [], NOW, 60).state).toBe('NOT_CHECKED')
-    expect(checkValidity([undefined], [null, ''], NOW, 60).state).toBe('NOT_CHECKED')
+  it('a credential with no dates sets no validity period: OK', () => {
+    expect(checkValidity([], [], NOW, 60).state).toBe('OK')
+    expect(checkValidity([undefined], [null, ''], NOW, 60).state).toBe('OK')
+  })
+  it('never assumes valid: an unreadable date is NOT_CHECKED', () => {
     expect(checkValidity(['garbage'], [iso(3600)], NOW, 60).state).toBe('NOT_CHECKED')
   })
 })
