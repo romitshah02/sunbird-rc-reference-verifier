@@ -12,14 +12,48 @@ Cryptographic validity and issuer trust are never mixed: a credential signed by 
 
 Nothing is kept. There is no database, no volume, no cache, and the app stores no credential or result in the browser (only your language choice).
 
-## Modes
+## Age verification applications (branch `age-verification-applications`)
 
-| Tab | What it does |
-|---|---|
-| Scan a QR code | The QR is decoded in the browser with the native `BarcodeDetector` (camera or uploaded image). A QR can hold a credential, an `https` link, or an `openid4vp://` link. |
-| Request | Asks the wallet for a presentation. The BFF creates an OpenID4VP request, the page shows it as a QR code and a copyable link, and polls until the wallet answers, declines or the request expires. The request comes from a **Saved request** (a preset, or a custom DCQL query or Presentation Exchange definition, if enabled) or from a **Credential schema** (pick the fields to ask for, see "Build request" below). The schema choice appears only when `SCHEMA_BASE_URL` is set. |
+This branch turns the page into a reference for **proving age without sharing identity**. The holder shares one boolean (`age_over_NN`) and nothing else: no date of birth, no name, no claims table. The page is a top bar with three small demo applications. Each opens on its first screen with a numbered **The flow** row (`src/Flow.tsx`), and each has a fixed age limit, so there is no age picker.
 
-What a QR is allowed to hold:
+| Tab | Scenario | Age | How the credential reaches the verifier |
+|---|---|---|---|
+| **E-commerce** (opens first) | Online checkout. The bag holds a gin, so the shop verifies age before paying. | 21, the highest limit in the bag (`requiredAge` in `src/shop/products.ts`) | The page shows a request QR; the holder's wallet answers. |
+| **Retail Shop** | At the counter, the assistant scans the customer's credential QR. The shop sees only yes or no. | 16 (`AGE_LIMIT` in `src/counter/CounterApp.tsx`) | The QR is scanned (camera or uploaded image) and verified directly. |
+| **Social Media** | Registration for an age-gated service. The account is created only if the check passes. | 18 (`RATING` in `src/arcade/ArcadeApp.tsx`) | The page shows a request QR; the holder's wallet answers. |
+
+**Verdict.** The result is **Allowed** or **Not allowed**. Allowed needs a fully `VALID` result (an untrusted issuer, an incomplete check, a revoked or expired credential are all refused) **and** the requested `age_over_NN` flag equal to `true`. Anything else is Not allowed (fail closed). The rule is `ageVerdict` in `server/src/age.ts`. A scanned credential (Retail Shop) is **not** bound to its holder, so a copied QR would pass; the screen says so.
+
+**Schema.** The tabs need an SD-JWT age schema (`AgeProof`) that declares `age_over_16`, `age_over_18` and `age_over_21` as booleans and has a `vct`. A tab whose flag is missing shows a notice instead of running. Set `SCHEMA_BASE_URL` and `AGE_SCHEMA_ID` (see Configuration); with either missing every tab shows "Age check unavailable".
+
+### What changed
+
+- **New UI.** The three tabs above replace the earlier Scan, Request, Build request and Age check tabs. `RequestTab`, `PresentTab`, `BuildTab` and `ResultPanel` are deleted. The BFF endpoints behind them are unchanged and still work (`/api/verify`, `/api/presentations`, `/api/schemas`, `/api/resolve-qr`); the tabs call the same ones.
+- **Presentation Exchange is the default request style** (it is what Inji answers). DCQL sits behind **Trouble scanning?** as a "Try DCQL instead" button that starts a new request in the other style. The Retail Shop scans a QR and has no request style.
+- **Ages are fixed per tab** (21, 16, 18). The age pickers are removed. The request asks for that one flag only.
+- **A credential with no validity dates now passes the validity check.** Core issues no expiry to an adult, because every `age_over_NN` is true and nothing can change, so the old rule (`NOT_CHECKED`, result `INCOMPLETE`) made every adult fail. Now: a date outside its window is `FAILED`, a date that cannot be read is `NOT_CHECKED`, and no dates at all is `OK` (`server/src/validity.ts`).
+- **Inji's credential QR is accepted.** Inji shows `PixelPass(JSON.stringify(credential))`, so an SD-JWT unpacks as a JSON-quoted string. The decoder removes the quotes before decoding (`decodePlain` in `server/src/credential.ts`).
+- **New setting `AGE_SCHEMA_ID`** (or `age.schemaId` in `verifier.config.json`; the variable wins). `GET /api/config` returns it as `ageSchemaId`, and only when `SCHEMA_BASE_URL` is also set.
+- **Format name.** The request carries exactly the format the schema declares in `oid4vciFormats`. Core issues `dc+sd-jwt`, and Inji compares the format name exactly, so declare `dc+sd-jwt`. With `vc+sd-jwt` in the schema, Inji answers "Nothing was shared ... card didn't match". Check with `curl -s localhost:3600/api/schemas`.
+
+### Set up the age tabs
+
+```
+cp .env.example .env
+# CREDENTIALS_BASE_URL, OID4VC_BASE_URL   core services (verify, wallet requests)
+# SCHEMA_BASE_URL, AGE_SCHEMA_ID          schema service and the age schema id
+cp trusted-issuers.example.json trusted-issuers.json    # one entry: your issuer DID
+# TRUSTED_ISSUERS_FILE=./trusted-issuers.json
+npm run dev
+curl -s localhost:3600/api/health     # {"status":"ok"}
+curl -s localhost:3600/api/schemas    # your schema, "formats":["dc+sd-jwt"]
+```
+
+The trusted issuers file is optional. Without it trust is `unknown` (the check still works); with it, a credential from an issuer that is not listed is `UNTRUSTED` and is not allowed.
+
+### What a QR is allowed to hold
+
+The Retail Shop scan accepts:
 
 - **A credential** (VC, JWT, SD-JWT): verified directly.
 - **An `https` link**: fetched by the BFF through the SSRF guard (see Security), then verified. Off unless `QR_URL_ALLOWLIST` is set.
@@ -28,7 +62,7 @@ What a QR is allowed to hold:
 
 ## Result
 
-Every mode shows the same panel: an overall verdict, then the **claims** (what was shared), then the **reasons** (only when there is something to explain), then a collapsible **Details** section with the **Cryptographic checks** (signature, issuer key, validity period, revocation status, holder binding, each `OK`, `FAILED` or `NOT_CHECKED`; holder binding reads "not checked on direct verification" for a scanned credential), **Issuer trust** (trusted, untrusted or unknown) and one compact card per credential. Details starts open unless the result is simply valid.
+Direct verification and presentations return the same result object (see "The common result"): an overall verdict, the **claims**, the **reasons**, the **cryptographic checks** (signature, issuer key, validity period, revocation status, holder binding, each `OK`, `FAILED` or `NOT_CHECKED`), **issuer trust** (trusted, untrusted or unknown) and one compact entry per credential. The three age tabs read only the verdict and the one flag from it and never render the claims; the BFF still returns everything.
 
 `overall` is one of:
 
@@ -37,7 +71,7 @@ Every mode shows the same panel: an overall verdict, then the **claims** (what w
 - `INVALID`: a check `FAILED`, the presentation does not answer the request, or the issuer is untrusted while a required check also did not pass.
 - `INCOMPLETE`: nothing failed, but a required check could not be done. **Never treat `INCOMPLETE` as valid.**
 
-The verifier fails closed: anything unknown or not reported is `NOT_CHECKED`, never `OK`. Required checks are signature, issuer key, validity and status. Holder binding is evaluated **where applicable**: only for presentations, from the oid4vc-service result, where it is also required. On direct verification there is no request nonce to bind to, so it is always `NOT_CHECKED` and is not required (it never makes a result `INCOMPLETE` by itself).
+The verifier fails closed: anything unknown or not reported is `NOT_CHECKED`, never `OK` (the one exception is validity, where a credential that carries no dates is `OK`). Required checks are signature, issuer key, validity and status. Holder binding is evaluated **where applicable**: only for presentations, from the oid4vc-service result, where it is also required. On direct verification there is no request nonce to bind to, so it is always `NOT_CHECKED` and is not required (it never makes a result `INCOMPLETE` by itself).
 
 Reason codes (all language-free; the page translates them):
 
@@ -118,10 +152,10 @@ All configuration is read by the BFF at startup. Nothing here is exposed to the 
 | `REQUEST_TTL_SECONDS` | `300` | Lifetime of a presentation request. Keep it equal to oid4vc-service `VP_TXN_TTL`; it only drives the countdown on the page (returned as `expiresIn` by `POST /api/presentations`). |
 | `ALLOW_CUSTOM_REQUESTS` | `false` | Let the page send a custom DCQL query or Presentation Exchange definition to `POST /api/presentations`. |
 | `QR_URL_ALLOWLIST` | empty | Comma-separated hosts the BFF may fetch for a QR link. `*.example.org` allows subdomains. Empty disables URL QRs. |
-| `SCHEMA_BASE_URL` | none | credential-schema service base URL (e.g. `http://localhost:3333`). Enables the "Credential schema" choice on the Request tab; unset hides it. |
+| `SCHEMA_BASE_URL` | none | credential-schema service base URL (e.g. `http://localhost:3333`). Needed by the age tabs (they read the schema's fields and formats from it). Unset: every age tab shows "Age check unavailable". |
 | `SCHEMA_URL_ALLOWLIST` | empty | Comma-separated hosts (same syntax as `QR_URL_ALLOWLIST`) a user-supplied schema URL, or a schema service added in the UI, may point at, besides the `SCHEMA_BASE_URL` host. `*` allows any public host; private, loopback and link-local addresses stay refused unless `ALLOW_PRIVATE_NETS`. |
 | `SCHEMA_TOKEN` | none | Static bearer token for the schema service, sent only to `SCHEMA_BASE_URL`. |
-| `AGE_SCHEMA_ID` | none | Schema id of the age credential. With `SCHEMA_BASE_URL` set, turns the **Age check** tab on (see "Age check"). Also read from `age.schemaId` in `verifier.config.json`; the variable wins. |
+| `AGE_SCHEMA_ID` | none | Schema id of the age credential. With `SCHEMA_BASE_URL` set, turns the three age tabs on. Also read from `age.schemaId` in `verifier.config.json`; the variable wins. |
 | `ALLOW_PRIVATE_NETS` | `false` | Allow private, loopback and link-local targets and plain `http` for QR links and for schema URLs outside the schema service. Development only. |
 | `FETCH_TIMEOUT_MS` | `10000` | Timeout for QR URL and schema URL fetches and for calls to the upstream services. |
 | `MAX_FETCH_BYTES` | `262144` | Maximum size of a fetched QR URL, schema URL or schema list response. Raise it if the schema service has many schemas (the list endpoint returns every schema in full). |
@@ -216,25 +250,14 @@ The common result:
 How each check is decided:
 
 - **Signature and issuer key**: from credentials-service `proof` (direct) or oid4vc-service per-credential `checks.signature` (presentation). A verified signature implies the key was resolved. On failure the error code says which: `ISSUER_KEY_UNRESOLVED` marks the issuer key failed and leaves the signature `NOT_CHECKED`.
-- **Validity**: the BFF decodes the credential (JWT/SD-JWT payload, or JSON-LD `validFrom`/`issuanceDate`/`validUntil`/`expirationDate`) and checks not-before and expiry itself, with `CLOCK_SKEW_SECONDS`. A credential with no dates, or unreadable dates, is `NOT_CHECKED`. An upstream `expired` or `notYetValid` failure (core also checks the outer JWT `exp` and `nbf`) fails the check too.
+- **Validity**: the BFF decodes the credential (JWT/SD-JWT payload, or JSON-LD `validFrom`/`issuanceDate`/`validUntil`/`expirationDate`) and checks not-before and expiry itself, with `CLOCK_SKEW_SECONDS`. A credential with no dates at all is `OK` (nothing limits it); a date that cannot be read is `NOT_CHECKED`; a date outside the window is `FAILED`. An upstream `expired` or `notYetValid` failure (core also checks the outer JWT `exp` and `nbf`) fails the check too.
 - **Status**: only what the upstream reports (`revoked` in credentials-service, `checks.status` in oid4vc-service). Revoked is `REVOKED`. If it does not report, it is `NOT_CHECKED` with `STATUS_NOT_CHECKED`.
 - **Holder binding**: presentations only, from the oid4vc-service presentation-level check (`NONCE_MISMATCH` when core says the nonce is wrong). Direct verification reports `NOT_CHECKED` and does not require it.
 - **Trust**: the trusted-issuers file, independent of all of the above.
 
-## Age check
-
-The **Age check** tab answers one question, "is this person at least N years old?", with **Allowed** or **Not allowed**. It never shows a date of birth, a name or a claims table. It appears only when the schema service (`SCHEMA_BASE_URL`) and an age schema (`AGE_SCHEMA_ID`) are both configured, and it is the first tab.
-
-The age schema is an SD-JWT credential whose fields are booleans named `age_over_NN` (for example `age_over_13`, `age_over_18`, `age_over_21`), none of them required. The verifier picks the minimum age from the `age_over_NN` fields the schema declares; the request asks for that one field only. Two ways to check:
-
-- **Ask the wallet.** The page shows a request QR code (or an "open in wallet" link), as on the Request tab. The holder consents and the wallet answers; the presentation is bound to the holder's key and this request's nonce.
-- **Scan the holder's QR code.** The credential is verified directly, as on the Scan tab. A scanned credential is **not** bound to its holder, so a copied QR code would pass. The result page says so.
-
-**Allowed** needs both a fully `VALID` result (so an untrusted issuer, an incomplete check, a revoked or expired credential are all refused) and the requested flag equal to `true`. Anything else is **Not allowed** (fail closed). The rule is `ageVerdict` in `server/src/age.ts`.
-
 ## Build request
 
-The "Credential schema" choice on the Request tab builds an OpenID4VP request from a credential schema, so a verifier does not have to hand-write DCQL.
+The E-commerce and Social Media tabs build their OpenID4VP request from the age schema (`schemaRequest` on `POST /api/presentations`), so a verifier does not have to hand-write DCQL. The earlier "Credential schema" picker page is gone, but the builder and its API are unchanged; the tabs send one fixed format and the one `age_over_NN` field.
 
 How it works:
 
@@ -242,7 +265,7 @@ How it works:
 2. The page shows the schema name and `vct`, every format the schema declares (`oid4vciConfig.oid4vciFormats`; formats that cannot be requested are shown disabled, with the reason) and, for SD-JWT formats, the schema's fields. Required fields are checked and locked. For the other formats the page says the whole credential is requested and offers no fields.
 3. Request sends `POST /api/presentations` with `{schemaRequest: {schemaRef: {id | url}, format, fields, query?}}`. The BFF **re-fetches the schema itself** (it never trusts the browser), checks the choices and builds the DCQL query. For an SD-JWT format that is `{credentials: [{id, format, meta: {vct_values: [vct]}, claims: [{path: [field]}, ...]}]}`, and every required field is always added. For `ldp_vc`, `jwt_vc_json` and `jwt_vc_json-ld` it is `{credentials: [{id, format, meta: {type_values: [["VerifiableCredential", <schema name>]]}}]}` with no `claims` (the whole credential), and `fields` must be empty or omitted. oid4vc-service matches W3C-format credentials by `type_values` against the types it issued (`["VerifiableCredential", <schema name>]`); if a schema has no name, only `format` is sent. The query goes upstream as `dcql_query` with `client_metadata.client_name`, exactly like a preset, then the usual QR, poll and result flow runs.
 
-**Request style.** The page also offers **Presentation Exchange** (for wallets such as Inji that answer a `presentation_definition`); the body then carries `query: "pex"` (default `"dcql"`). The same checks run, and the query goes upstream as `presentation_definition` with one input descriptor: `format` is `{<format>: <proof types or algs>}` taken from the same list as `vp_formats` (Inji needs `ldp_vc.proof_type` there); for an SD-JWT format the fields are `$.vct` (a `type: string` filter whose `pattern` matches exactly the schema's vct; Inji requires `pattern`) plus a `$['field']` path per chosen and required field; for `ldp_vc`, `jwt_vc_json` and `jwt_vc_json-ld` they are every schema property as `$.credentialSubject['x']` / `$.vc.credentialSubject['x']`, with the non-required ones marked `optional: true`. Presentation Exchange has no credential-type match, so a W3C credential is pinned by the properties it holds. oid4vc-service honours `optional`; Inji's matcher ignores it, so in Inji a credential that lacks one of the schema's optional properties will not match.
+**Request style.** The API offers **Presentation Exchange** (for wallets such as Inji that answer a `presentation_definition`) as well as DCQL; the body carries `query: "pex"` (default `"dcql"`). The age tabs send `pex` first and `dcql` from "Try DCQL instead". The same checks run, and the query goes upstream as `presentation_definition` with one input descriptor: `format` is `{<format>: <proof types or algs>}` taken from the same list as `vp_formats` (Inji needs `ldp_vc.proof_type` there); for an SD-JWT format the fields are `$.vct` (a `type: string` filter whose `pattern` matches exactly the schema's vct; Inji requires `pattern`) plus a `$['field']` path per chosen and required field; for `ldp_vc`, `jwt_vc_json` and `jwt_vc_json-ld` they are every schema property as `$.credentialSubject['x']` / `$.vc.credentialSubject['x']`, with the non-required ones marked `optional: true`. Presentation Exchange has no credential-type match, so a W3C credential is pinned by the properties it holds. oid4vc-service honours `optional`; Inji's matcher ignores it, so in Inji a credential that lacks one of the schema's optional properties will not match.
 
 Because the DCQL is built by the server from a schema it fetched, this path works with `ALLOW_CUSTOM_REQUESTS=false`. No DCQL from the browser is ever used: only a schema reference, a format and field names, each validated against the fetched schema.
 
@@ -311,7 +334,8 @@ server/
   src/config.ts       env + verifier.config.json -> Config, public config
   src/result.ts       evidence -> common result (direct verify and presentation)
   src/credential.ts   local decode of JWT / SD-JWT / JSON-LD (issuer, dates, claims)
-  src/validity.ts     not-before / expiry with clock skew
+  src/validity.ts     not-before / expiry with clock skew; no dates = OK
+  src/age.ts          the age verdict (Allowed only when VALID and the flag is true); also imported by the SPA
   src/trust.ts        trusted-issuers evaluation
   src/reasons.ts      core error codes -> reason codes, check mapping
   src/oauth.ts        OAuth2 client-credentials token provider for oid4vc-service
@@ -321,11 +345,11 @@ server/
   src/types.ts        result contract, shared with the SPA (types only)
   test/               vitest unit tests for the pure logic above
 src/
-  App.tsx             tabs
-  QrTab.tsx RequestTab.tsx   the two tabs; RequestTab shows PresentTab (saved request) or BuildTab (credential schema)
-  PresentTab.tsx BuildTab.tsx   the two request forms
-  VpFlowView.tsx      QR, progress and result of a presentation request (shared by Present and Build)
-  ResultPanel.tsx     verdict, checks, trust, reasons, claims
+  App.tsx topbar.css  top bar with the three tabs
+  Flow.tsx            the numbered "The flow" row shown on each tab's first screen
+  shop/               E-commerce (age 21): ShopApp, Bag, AgeGate (request QR), Done, useAgeSchema
+  counter/            Retail Shop (age 16): CounterApp, Scanner (camera or image QR)
+  arcade/             Social Media (age 18): ArcadeApp, ArcadeGate (request QR)
   api.ts vpRequest.ts useVpFlow.ts        calls to /api and the request/poll state machine
   qrPayload.ts qrScan.ts                  QR content classification, BarcodeDetector helpers
   i18n/               dictionaries and provider
@@ -340,5 +364,7 @@ The earlier Education portal, the theatre, transport and bank demo pages and `us
 ## Limitations
 
 - mdoc, Data Integrity beyond what credentials-service supports, status lists and issuer methods other than what core resolves are the upstream's responsibility; this app shows `NOT_CHECKED` or `UNSUPPORTED_FORMAT` until core reports them.
-- Holder binding is checked only for presentations. A scanned credential shows it as not checked; to verify that a wallet holder controls an SD-JWT credential, use the presentation tab.
-- A credential that carries no validity dates cannot be affirmed as in-date, so it is `INCOMPLETE`.
+- Holder binding is checked only for presentations. A scanned credential (Retail Shop) shows it as not checked; to verify that a wallet holder controls an SD-JWT credential, use the E-commerce or Social Media tab.
+- A credential that carries no validity dates is treated as having no limit and passes the validity check. Issuers that want an expiry must put one in the credential.
+- The age limits (21, 16, 18) are constants in the code, not settings. The schema must declare the matching `age_over_NN` flag.
+- `src/AgeTab.tsx`, `AgeVerdict.tsx`, `QrTab.tsx`, `Catalogue.tsx`, `Checkout.tsx` and some i18n keys are no longer used by the page and can be removed.

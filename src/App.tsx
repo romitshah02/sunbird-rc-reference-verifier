@@ -10,7 +10,7 @@ import shopCss from './shop/shop.css?inline'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'ecommerce', label: 'E-commerce' },
   { id: 'retail', label: 'Retail Shop' },
-  { id: 'service', label: 'Age Verification Service' },
+  { id: 'service', label: 'Social Media' },
 ]
 
 // One top bar, one use case at a time. E-commerce (the online checkout) opens first. Each view has
