@@ -130,7 +130,17 @@ function pixelPassText(text: string): string | null {
 function decodePlain(input: unknown): DecodedCredential | null {
   if (isObj(input)) return decodeJsonLd(input)
   if (typeof input !== 'string') return null
-  const text = input.trim()
+  let text = input.trim()
+  // Inji JSON-encodes the credential before packing it, so a compact JWT or SD-JWT arrives in quotes.
+  if (text.startsWith('"')) {
+    try {
+      const unquoted: unknown = JSON.parse(text)
+      if (typeof unquoted !== 'string') return null
+      text = unquoted.trim()
+    } catch {
+      return null
+    }
+  }
   if (text.startsWith('{')) {
     try {
       const parsed: unknown = JSON.parse(text)

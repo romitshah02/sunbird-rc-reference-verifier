@@ -52,8 +52,9 @@ describe('decodeCredential', () => {
       return out
     }
     const vc = { type: ['VerifiableCredential', 'Pass'], issuer: 'did:web:i.example', issuanceDate: '2026-01-01T00:00:00Z', credentialSubject: { id: 'x', name: 'Asha Rao' }, proof: {} }
-    for (const v of [vc, jwt({ iss: 'did:web:i.example', vc: { credentialSubject: { name: 'A' } } })]) {
-      const text = typeof v === 'string' ? v : JSON.stringify(v)
+    const compact = jwt({ iss: 'did:web:i.example', vc: { credentialSubject: { name: 'A' } } })
+    // The last entry is what Inji packs: the compact credential JSON-encoded, so wrapped in quotes.
+    for (const text of [JSON.stringify(vc), compact, JSON.stringify(compact)]) {
       const d = decodeCredential(b45(deflateSync(Buffer.from(text))))
       expect(d).toMatchObject({ issuer: 'did:web:i.example' })
     }
