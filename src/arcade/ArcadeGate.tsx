@@ -47,15 +47,13 @@ export default function ArcadeGate({
   const { errorText, reasonText } = useI18n()
   const schema = useAgeSchema(schemaId)
   const { state, start, reset } = useVpFlow()
-  const [style, setStyle] = useState<Style>('dcql')
-  const [picked, setPicked] = useState<number | null>(null)
+  const [style, setStyle] = useState<Style>('pex')
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle')
   const linkRef = useRef<HTMLInputElement>(null)
   const outcomeRef = useRef<HTMLHeadingElement>(null)
 
-  // Preselected: the smallest age the credential offers that covers the title's rating.
-  const fit = schema.status === 'ready' ? schema.thresholds.find((n) => n >= required) : undefined
-  const threshold = picked ?? fit
+  // Fixed: the smallest age the credential offers that covers the title's rating.
+  const threshold = schema.status === 'ready' ? schema.thresholds.find((n) => n >= required) : undefined
   const shown = threshold ?? required
 
   const begin = useCallback(
@@ -65,6 +63,11 @@ export default function ArcadeGate({
     },
     [schema, threshold, schemaId, start],
   )
+
+  const switchStyle = (next: Style) => {
+    setStyle(next)
+    begin(next)
+  }
 
   const left = useSecondsLeft(state.status === 'ready' ? state.expiresAt : undefined)
   const expired = left === 0
@@ -130,25 +133,7 @@ export default function ArcadeGate({
       }}
     >
       <h2 id="choose-title">Set up the check</h2>
-      <fieldset>
-        <legend>Minimum age to check</legend>
-        {schema.status === 'ready' &&
-          schema.thresholds.map((n) => (
-            <label key={n} className="opt" htmlFor={`age-${n}`}>
-              <input id={`age-${n}`} type="radio" name="age" checked={threshold === n} onChange={() => setPicked(n)} />
-              <span>Over {n}</span>
-            </label>
-          ))}
-      </fieldset>
-      <fieldset>
-        <legend>Request format</legend>
-        {(['dcql', 'pex'] as const).map((q) => (
-          <label key={q} className="opt" htmlFor={`style-${q}`}>
-            <input id={`style-${q}`} type="radio" name="style" checked={style === q} onChange={() => setStyle(q)} />
-            <span>{STYLE_NAME[q]}</span>
-          </label>
-        ))}
-      </fieldset>
+      <p className="lede">Age to check: over {shown}.</p>
       <button type="submit" className="btn btn-primary btn-wide" disabled={threshold === undefined}>
         Create request
       </button>
@@ -248,8 +233,8 @@ export default function ArcadeGate({
           <p className="small">
             This request asks for over {shown} using {STYLE_NAME[style]}. A wallet that does not respond may need the other format.
           </p>
-          <button type="button" className="btn btn-quiet" onClick={reset}>
-            Change age or format
+          <button type="button" className="btn btn-quiet" onClick={() => switchStyle(style === 'pex' ? 'dcql' : 'pex')}>
+            Try {STYLE_NAME[style === 'pex' ? 'dcql' : 'pex']} instead
           </button>
         </details>
       </div>

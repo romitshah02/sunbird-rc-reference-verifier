@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getConfig } from '../api'
 import { isAbort } from '../errors'
+import Flow from '../Flow'
 import ArcadeGate from './ArcadeGate'
 
 type Step = 'details' | 'verify' | 'done'
@@ -99,6 +100,7 @@ export default function ArcadeApp() {
         />
       )}
 
+      {step === 'details' && <Flow view="service" />}
       {step === 'details' && (
         <form className="card details" onSubmit={register} noValidate aria-labelledby="page-title">
           <div>

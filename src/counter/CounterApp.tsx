@@ -3,14 +3,18 @@ import { ageVerdict } from '../../server/src/age'
 import type { PublicConfig, VerifyResult } from '../../server/src/types'
 import { getConfig } from '../api'
 import { isAbort } from '../errors'
+import Flow from '../Flow'
 import { useI18n } from '../i18n/i18n'
 import { useAgeSchema } from '../shop/useAgeSchema'
 import Scanner from './Scanner'
 
 type Step = 'choose' | 'scan' | 'verdict'
 
-// The shop counter. A customer approves sharing their age in their own wallet; the assistant picks
-// the age limit for the sale, scans the QR code the wallet shows, and the age check service (the
+// The age every sale at this counter is checked against.
+const AGE_LIMIT = 16
+
+// The shop counter. A customer approves sharing their age in their own wallet; the assistant
+// scans the QR code the wallet shows, and the age check service (the
 // Sunbird RC verifier) answers. The shop sees one thing: sale allowed or sale declined. Nothing is
 // stored; a reload starts over.
 export default function CounterApp() {
@@ -19,7 +23,6 @@ export default function CounterApp() {
   const [config, setConfig] = useState<PublicConfig | null | undefined>(undefined)
   const schema = useAgeSchema(config === undefined ? undefined : (config?.ageSchemaId ?? null))
   const [step, setStep] = useState<Step>('choose')
-  const [picked, setPicked] = useState<number | null>(null)
   const [result, setResult] = useState<VerifyResult | null>(null)
   const firstStep = useRef(true)
 
@@ -43,8 +46,7 @@ export default function CounterApp() {
     document.getElementById('page-title')?.focus()
   }, [step])
 
-  const offered = schema.status === 'ready' ? schema.thresholds : []
-  const limit = picked ?? (offered.includes(18) ? 18 : (offered[0] ?? null))
+  const limit = schema.status === 'ready' && schema.thresholds.includes(AGE_LIMIT) ? AGE_LIMIT : null
   const allowed = result !== null && limit !== null ? ageVerdict(result, limit) : false
 
   const start = (e: FormEvent) => {
@@ -87,16 +89,6 @@ export default function CounterApp() {
           >
             Next customer
           </button>
-          <button
-            type="button"
-            className="btn btn-outline-light btn-wide"
-            onClick={() => {
-              setResult(null)
-              setStep('choose')
-            }}
-          >
-            Change age limit
-          </button>
         </div>
       </main>
     )
@@ -112,11 +104,6 @@ export default function CounterApp() {
             <li>Ask the customer to open their wallet and approve sharing their age.</li>
             <li>Scan the QR code their wallet shows.</li>
           </ol>
-          <div className="actions">
-            <button type="button" className="btn btn-quiet" onClick={() => setStep('choose')}>
-              Change age limit
-            </button>
-          </div>
         </div>
         <div>
           <Scanner
@@ -131,12 +118,14 @@ export default function CounterApp() {
     )
   } else {
     screen = (
-      <main className="screen split">
+      <main className="screen">
+        <Flow view="retail" />
+        <div className="split">
         <div>
           <h1 id="page-title" tabIndex={-1}>
             Check a customer’s age
           </h1>
-          <p className="lede">Pick the age limit for this sale. The customer approves sharing in their own wallet, then you scan the QR code it shows.</p>
+          <p className="lede">Every sale here is for customers over {AGE_LIMIT}. The customer approves sharing in their own wallet, then you scan the QR code it shows.</p>
           <dl className="share">
             <div>
               <dt>You see</dt>
@@ -169,22 +158,20 @@ export default function CounterApp() {
               {errorText(schema.error)}
             </p>
           )}
-          {schema.status === 'ready' && (
+          {schema.status === 'ready' && limit === null && (
+            <p className="notice notice-bad" role="alert">
+              The configured credential does not offer an age_over_{AGE_LIMIT} flag.
+            </p>
+          )}
+          {schema.status === 'ready' && limit !== null && (
             <form onSubmit={start}>
-              <fieldset>
-                <legend>Age limit for this sale</legend>
-                {schema.thresholds.map((n) => (
-                  <label key={n} className="opt" htmlFor={`limit-${n}`}>
-                    <input id={`limit-${n}`} type="radio" name="limit" checked={limit === n} onChange={() => setPicked(n)} />
-                    <span>Over {n}</span>
-                  </label>
-                ))}
-              </fieldset>
+              <p className="lede">Age limit for this sale: over {limit}.</p>
               <button type="submit" className="btn btn-amber btn-wide">
                 Start check
               </button>
             </form>
           )}
+        </div>
         </div>
       </main>
     )

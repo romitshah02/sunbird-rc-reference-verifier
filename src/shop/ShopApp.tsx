@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getConfig } from '../api'
 import { isAbort } from '../errors'
+import Flow from '../Flow'
 import AgeGate from './AgeGate'
 import BagPage from './Bag'
 import Done from './Done'
@@ -74,7 +75,12 @@ export default function ShopApp() {
           ))}
         </ol>
 
-        {step === 'bag' && <BagPage bag={bag} onCheckout={checkout} onRestore={restart} />}
+        {step === 'bag' && (
+          <>
+            <Flow view="ecommerce" />
+            <BagPage bag={bag} onCheckout={checkout} onRestore={restart} />
+          </>
+        )}
         {step === 'age' && (
           <AgeGate
             schemaId={schemaId}

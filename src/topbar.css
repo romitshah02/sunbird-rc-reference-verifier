@@ -55,72 +55,39 @@ html {
   outline-color: #7aa2ff;
 }
 
-/* The page that opens each use case: its flow, who does what, and Start. */
+/* The flow shown on the first page of each use case. */
 body {
   margin: 0;
 }
-.uc-intro {
-  min-block-size: calc(100dvh - var(--bar));
-  background: #f4f5f8;
+.uc-flowbox {
+  margin-block: 1.25rem;
   color: #161b29;
-  font: 1rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-.uc-intro-in {
-  display: grid;
-  gap: 2.5rem;
-  max-inline-size: 90rem;
-  margin-inline: auto;
-  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem) 4rem;
-}
-@media (min-width: 52rem) {
-  .uc-intro-in {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4rem;
-    align-items: start;
-  }
-}
-.uc-intro h1,
-.uc-intro h2 {
-  margin: 0 0 0.75rem;
-  font-family: 'Outfit Variable', system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.uc-intro h1 {
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
-  font-weight: 800;
-}
-.uc-intro h2 {
-  margin-block-start: 1.75rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-.uc-intro h1:focus {
-  outline: none;
-}
-.uc-lede {
-  max-inline-size: 36rem;
-  margin: 0 0 0.5rem;
-  color: #46506a;
-  font-size: 1.125rem;
+.uc-flowbox h2 {
+  margin: 0 0 0.6rem;
+  font: 700 1.1rem/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* The steps are a real sequence, so they are numbered, one under the other. */
 .uc-flow {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
-  max-inline-size: 36rem;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: flow;
 }
 .uc-flow li {
+  flex: 1 1 11rem;
+  min-inline-size: 0;
   display: flex;
   align-items: center;
   gap: 0.85rem;
   padding: 0.75rem 1rem;
   border-radius: 0.9rem;
+  border: 1px solid #0000001f;
   background: #fff;
   font-weight: 600;
   counter-increment: flow;
@@ -138,44 +105,8 @@ body {
   font-weight: 800;
 }
 
-.uc-facts {
-  display: grid;
-  gap: 0.6rem;
-  max-inline-size: 36rem;
-  margin: 0 0 1.75rem;
-}
-.uc-facts div {
-  padding: 0.75rem 1rem;
-  border-radius: 0.9rem;
-  background: #fff;
-}
-.uc-facts dt {
-  font-weight: 800;
-}
-.uc-facts dd {
-  margin: 0;
-}
-
-.uc-start {
-  min-block-size: 3.25rem;
-  padding: 0 2.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: 800 1.1rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  cursor: pointer;
-}
-.uc-start:hover {
-  filter: brightness(0.92);
-}
-.uc-start:focus-visible {
-  outline: 3px solid #161b29;
-  outline-offset: 3px;
-}
-
 /* Phones: the three buttons share the bar equally and their labels wrap instead of scrolling
-   sideways; Start fills the width so it is easy to tap. */
+   sideways. */
 @media (max-width: 36rem) {
   .uc-bar {
     padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
@@ -195,8 +126,5 @@ body {
     font-size: 0.8rem;
     line-height: 1.15;
     white-space: normal;
-  }
-  .uc-start {
-    inline-size: 100%;
   }
 }
